@@ -26,6 +26,7 @@ include:
 exclude:
   - TEMP_MARKDOWN_INPUT.md
   - node_modules
+  - exam
   - "*.log"
   - "*.aux"
   - "*.toc"

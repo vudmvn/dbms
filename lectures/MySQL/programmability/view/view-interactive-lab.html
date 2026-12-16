@@ -844,65 +844,63 @@ details.schema-drawer summary {
     <h2>1. Bản chất View &amp; Thuật toán xử lý (ALGORITHM)</h2>
     <p class="section-desc">View là bảng ảo lưu định nghĩa câu lệnh <code>SELECT</code>, đóng vai trò lớp truy cập logic giúp đóng gói truy vấn phức tạp, chuẩn hóa giao diện dữ liệu và hỗ trợ phân quyền theo cột/dòng.</p>
 
-    <div class="grid-2">
-      <div class="card">
-        <h3><span class="badge badge-blue">Cú pháp chuẩn</span> CREATE / REPLACE / ALTER VIEW</h3>
-        <div class="code-wrap">
-          <pre class="codebox" id="syntaxRefCode">CREATE [OR REPLACE]
+    <div class="card">
+      <h3><span class="badge badge-blue">1.1 Cú pháp chuẩn</span> CREATE / REPLACE / ALTER VIEW</h3>
+      <div class="code-wrap">
+        <pre class="codebox" id="syntaxRefCode">CREATE [OR REPLACE]
     [ALGORITHM = {UNDEFINED | MERGE | TEMPTABLE}]
 VIEW view_name [(column_list)]
 AS
     select_statement
 [WITH [CASCADED | LOCAL] CHECK OPTION];</pre>
-          <button type="button" class="copy-btn" data-copy="syntaxRefCode">Copy</button>
-        </div>
-        <ul style="margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.7;">
-          <li><strong>Không lưu dữ liệu riêng:</strong> Truy vấn vào view luôn đọc dữ liệu mới nhất từ các bảng cơ sở bên dưới.</li>
-          <li><strong>Tránh <code>SELECT *</code> &amp; cột trùng tên:</strong> Cột của view chốt tại lúc tạo; tên cột trùng nhau gây <code>ERROR 1060</code>.</li>
-          <li><strong>Biểu thức phải có alias (hoặc <code>column_list</code>):</strong> Ví dụ <code>MSRP - buyPrice AS priceDifference</code>.</li>
-          <li><strong>DDL &amp; Implicit Commit:</strong> <code>CREATE/ALTER/DROP VIEW</code> là DDL, không hoàn tác được bằng <code>ROLLBACK</code>.</li>
-        </ul>
+        <button type="button" class="copy-btn" data-copy="syntaxRefCode">Copy</button>
+      </div>
+      <ul style="margin:10px 0 0;padding-left:18px;font-size:13.6px;line-height:1.75;">
+        <li><strong>Không lưu dữ liệu riêng:</strong> Truy vấn vào view luôn đọc dữ liệu mới nhất từ các bảng cơ sở bên dưới.</li>
+        <li><strong>Tránh <code>SELECT *</code> &amp; cột trùng tên:</strong> Cột của view chốt tại lúc tạo; tên cột trùng nhau (ví dụ khi <code>JOIN</code>) gây <code>ERROR 1060</code>.</li>
+        <li><strong>Biểu thức phải có alias (hoặc <code>column_list</code>):</strong> Ví dụ <code>MSRP - buyPrice AS priceDifference</code>.</li>
+        <li><strong>DDL &amp; Implicit Commit:</strong> <code>CREATE/ALTER/DROP VIEW</code> là DDL, không hoàn tác được bằng <code>ROLLBACK</code>.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3><span class="badge badge-purple">1.2 Processing</span> 3 Thuật toán xử lý View &amp; Mô phỏng Rewrite</h3>
+      <div class="table-scroll" style="max-height:none;">
+        <table class="data-table wrap-cells">
+          <thead>
+            <tr>
+              <th>ALGORITHM</th>
+              <th>Cơ chế xử lý của MySQL</th>
+              <th>Updatable?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>MERGE</code></td>
+              <td>Gộp định nghĩa view vào truy vấn ngoài thành 1 câu SQL tối ưu</td>
+              <td><span class="badge badge-green">Có thể YES</span></td>
+            </tr>
+            <tr>
+              <td><code>TEMPTABLE</code></td>
+              <td>Thực thi view vào bảng tạm trước rồi mới lọc/sắp xếp ngoài</td>
+              <td><span class="badge badge-red">Luôn NO</span></td>
+            </tr>
+            <tr>
+              <td><code>UNDEFINED</code></td>
+              <td>Mặc định: MySQL tự chọn, ưu tiên <code>MERGE</code> nếu hợp lệ</td>
+              <td><span class="badge badge-amber">Tùy SELECT</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      <div class="card">
-        <h3><span class="badge badge-purple">Processing</span> 3 Thuật toán &amp; Trình mô phỏng Rewrite</h3>
-        <div class="table-scroll" style="max-height:none;">
-          <table class="data-table wrap-cells">
-            <thead>
-              <tr>
-                <th>ALGORITHM</th>
-                <th>Cơ chế xử lý của MySQL</th>
-                <th>Updatable?</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>MERGE</code></td>
-                <td>Gộp định nghĩa view vào truy vấn ngoài thành 1 câu SQL tối ưu</td>
-                <td><span class="badge badge-green">Có thể YES</span></td>
-              </tr>
-              <tr>
-                <td><code>TEMPTABLE</code></td>
-                <td>Thực thi view vào bảng tạm trước rồi mới lọc/sắp xếp ngoài</td>
-                <td><span class="badge badge-red">Luôn NO</span></td>
-              </tr>
-              <tr>
-                <td><code>UNDEFINED</code></td>
-                <td>Mặc định: MySQL tự chọn, ưu tiên <code>MERGE</code> nếu hợp lệ</td>
-                <td><span class="badge badge-amber">Tùy SELECT</span></td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="sim-box">
+        <div style="font-size:12.8px;font-weight:700;margin-bottom:6px;color:var(--primary-dark);">🧪 Mô phỏng so sánh cách MySQL thực thi <code>MERGE</code> vs <code>TEMPTABLE</code>:</div>
+        <div class="sim-controls">
+          <button type="button" class="sim-pill active" data-alg-sim="merge">ALGORITHM = MERGE</button>
+          <button type="button" class="sim-pill" data-alg-sim="temptable">ALGORITHM = TEMPTABLE</button>
         </div>
-
-        <div class="sim-box">
-          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;color:var(--primary-dark);">🧪 Mô phỏng cách MySQL thực thi truy vấn trên View:</div>
-          <div class="sim-controls">
-            <button type="button" class="sim-pill active" data-alg-sim="merge">ALGORITHM = MERGE</button>
-            <button type="button" class="sim-pill" data-alg-sim="temptable">ALGORITHM = TEMPTABLE</button>
-          </div>
-          <div id="algSimOutput" style="font-size:12.8px;"></div>
-        </div>
+        <div id="algSimOutput" style="font-size:13px;"></div>
       </div>
     </div>
   </section>
@@ -912,34 +910,73 @@ AS
     <h2>2. Updatable View, WITH CHECK OPTION &amp; Quản trị Metadata</h2>
     <p class="section-desc">Khi cập nhật dữ liệu qua view, MySQL cần ánh xạ 1-1 về dòng trong bảng gốc (<code>IS_UPDATABLE = 'YES'</code>) và kiểm tra điều kiện <code>WHERE</code> nếu bật <code>WITH CHECK OPTION</code>.</p>
 
-    <div class="grid-2">
-      <div class="card">
-        <h3><span class="badge badge-green">CHECK OPTION</span> Trình mô phỏng LOCAL vs CASCADED</h3>
-        <p style="font-size:13.3px;margin:0 0 8px;">Chuỗi view: <code>customers</code> → <code>v_usa_base (country='USA', NONE)</code> → <code>v_child (creditLimit &gt;= 50000)</code></p>
-
-        <div class="sim-box" style="margin-top:0;">
-          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">1) Chọn tùy chọn CHECK OPTION trên <code>v_child</code>:</div>
-          <div class="sim-controls">
-            <button type="button" class="sim-pill" data-chk-opt="NONE">Không có CHECK OPTION</button>
-            <button type="button" class="sim-pill active" data-chk-opt="LOCAL">WITH LOCAL CHECK OPTION</button>
-            <button type="button" class="sim-pill" data-chk-opt="CASCADED">WITH CASCADED CHECK OPTION</button>
-          </div>
-          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">2) Thử câu lệnh UPDATE trên dòng khách hàng #112 (USA, 71800):</div>
-          <div class="sim-controls">
-            <button type="button" class="sim-pill active" data-chk-op="credit">SET creditLimit = 10000</button>
-            <button type="button" class="sim-pill" data-chk-op="country">SET country = 'France'</button>
-          </div>
-          <div id="checkOptSimResult"></div>
+    <div class="card">
+      <h3><span class="badge badge-blue">2.1 Khả năng cập nhật</span> So sánh Updatable View vs Insertable View</h3>
+      <div class="grid-2" style="gap:14px;">
+        <div class="callout callout-info" style="margin:0;">
+          <strong>Updatable View (<code>UPDATE</code> / <code>DELETE</code>):</strong><br>
+          Cần ánh xạ 1-1 từ mỗi dòng của view về 1 dòng ở bảng gốc (không dùng <code>GROUP BY</code>, <code>HAVING</code>, <code>DISTINCT</code>, <code>UNION</code>, <code>LIMIT</code>, hàm tổng hợp hoặc <code>TEMPTABLE</code>). Lỗi khi vi phạm: <code>ERROR 1288</code>.
+        </div>
+        <div class="callout callout-warn" style="margin:0;">
+          <strong>Insertable View (<code>INSERT</code>):</strong><br>
+          Mọi view insertable đều là updatable, nhưng ngược lại thì chưa chắc: ngoài ánh xạ 1-1, view phải chứa <strong>đủ mọi cột <code>NOT NULL</code> không có <code>DEFAULT</code></strong> của bảng gốc (nếu thiếu sẽ gặp <code>ERROR 1423</code>).
         </div>
       </div>
+    </div>
 
-      <div class="card">
-        <h3><span class="badge badge-cyan">Metadata &amp; Updatable Rules</span> Quy tắc &amp; Lệnh quản trị</h3>
-        <div class="callout callout-info" style="margin-top:0;">
-          <strong>Updatable ≠ Insertable:</strong> View đơn bảng có thể <code>UPDATE</code>/<code>DELETE</code> được, nhưng để <code>INSERT</code> thành công, view phải bao gồm <strong>tất cả cột <code>NOT NULL</code> không có <code>DEFAULT</code></strong> của bảng gốc (nếu thiếu sẽ gặp <code>ERROR 1423</code>).
+    <div class="card">
+      <h3><span class="badge badge-green">2.2 CHECK OPTION</span> So sánh <code>LOCAL</code> vs <code>CASCADED</code></h3>
+      <p style="font-size:13.5px;margin:0 0 10px;">Khi xây dựng chuỗi view lồng nhau <code>customers</code> → <code>v_usa_base (country='USA', NONE)</code> → <code>v_child (creditLimit &gt;= 50000)</code>:</p>
+      <div class="table-scroll" style="max-height:none;">
+        <table class="data-table wrap-cells">
+          <thead>
+            <tr>
+              <th>Tùy chọn trên view con</th>
+              <th>Kiểm tra <code>creditLimit &gt;= 50000</code> (view con)</th>
+              <th>Kiểm tra <code>country = 'USA'</code> (view cha không bật)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>WITH LOCAL CHECK OPTION</code></td>
+              <td><span class="badge badge-green">Bắt buộc</span></td>
+              <td><span class="badge badge-amber">Bỏ qua (vì cha không bật CHECK OPTION)</span></td>
+            </tr>
+            <tr>
+              <td><code>WITH CASCADED CHECK OPTION</code></td>
+              <td><span class="badge badge-green">Bắt buộc</span></td>
+              <td><span class="badge badge-green">Bắt buộc kiểm tra cả chuỗi bên dưới</span></td>
+            </tr>
+            <tr>
+              <td><code>WITH CHECK OPTION</code> (mặc định)</td>
+              <td><span class="badge badge-green">Bắt buộc</span></td>
+              <td><span class="badge badge-green">Mặc định là CASCADED</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sim-box">
+        <div style="font-size:12.8px;font-weight:700;margin-bottom:6px;">🧪 Thử nghiệm tương tác <code>LOCAL</code> vs <code>CASCADED</code> trên dòng khách hàng #112 (<code>USA</code>, <code>71800</code>):</div>
+        <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;">1) Chọn tùy chọn CHECK OPTION trên <code>v_child</code>:</div>
+        <div class="sim-controls">
+          <button type="button" class="sim-pill" data-chk-opt="NONE">Không có CHECK OPTION</button>
+          <button type="button" class="sim-pill active" data-chk-opt="LOCAL">WITH LOCAL CHECK OPTION</button>
+          <button type="button" class="sim-pill" data-chk-opt="CASCADED">WITH CASCADED CHECK OPTION</button>
         </div>
-        <div class="code-wrap">
-          <pre class="codebox" id="metaRefCode">-- 1. Phân biệt BASE TABLE và VIEW
+        <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;">2) Thử câu lệnh UPDATE:</div>
+        <div class="sim-controls">
+          <button type="button" class="sim-pill active" data-chk-op="credit">SET creditLimit = 10000</button>
+          <button type="button" class="sim-pill" data-chk-op="country">SET country = 'France'</button>
+        </div>
+        <div id="checkOptSimResult"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="badge badge-cyan">2.3 Quản trị Metadata &amp; DDL</span> Liệt kê, Xem định nghĩa, Đổi tên &amp; Xóa View</h3>
+      <div class="code-wrap">
+        <pre class="codebox" id="metaRefCode">-- 1. Phân biệt BASE TABLE và VIEW
 SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';
 SHOW FULL TABLES FROM classicmodels LIKE 'v\_%';
 
@@ -955,8 +992,7 @@ SHOW CREATE VIEW v_usa_customers;
 ALTER VIEW v_usa_customers AS SELECT ...;
 RENAME TABLE v_usa_customers TO v_usa_customers_renamed;
 DROP VIEW IF EXISTS v_usa_customers_renamed, v_other_view;</pre>
-          <button type="button" class="copy-btn" data-copy="metaRefCode">Copy</button>
-        </div>
+        <button type="button" class="copy-btn" data-copy="metaRefCode">Copy</button>
       </div>
     </div>
   </section>

@@ -32,33 +32,43 @@ Sau khi hoàn thành Phần 1 (Cơ bản), người học có thể:
 
 ---
 
-## 2. Index là gì & Trade-off đọc / ghi
+## 2. Index là gì, Mục tiêu & Trade-off đọc / ghi
 
-### 2.1. Khái niệm và phép toán B-tree hỗ trợ
+### 2.1. Khái niệm, mục đích và cơ chế B-tree
 
-Index là cấu trúc dữ liệu giúp MySQL tìm row nhanh hơn cho một số điều kiện lọc, kết nối hoặc sắp xếp thay vì quét tuần tự toàn bảng:
+**Index (Chỉ mục)** là cấu trúc dữ liệu bổ trợ (trong InnoDB mặc định là **B+Tree / B-Tree**) lưu giá trị cột đã sắp xếp kèm tham chiếu tới bản ghi trong bảng. Hãy hình dung index giống như **mục lục ở cuối một cuốn sách**:
 
-```sql
-SELECT customerNumber, contactFirstName, contactLastName, creditLimit
-FROM customers
-WHERE country = 'USA';
-```
+- **Không có index:** MySQL phải thực hiện **Full Table Scan** — đọc tuần tự từng trang dữ liệu từ đầu đến cuối bảng (chi phí $O(N)$) để kiểm tra điều kiện lọc.
+- **Có index phù hợp:** MySQL duyệt theo cây B-Tree ($O(\log N)$) để đi thẳng tới các trang dữ liệu chứa bản ghi thỏa mãn.
 
-B-tree index hỗ trợ hiệu quả các phép toán `=`, `>`, `>=`, `<`, `<=`, `BETWEEN`, `IN (...)` và mẫu `LIKE 'prefix%'` (không có wildcard `%` ở đầu chuỗi).
+**Mục đích / Mục tiêu chính của Index:**
+1. **Tăng tốc truy xuất dữ liệu:** Giảm số lượng trang đĩa (I/O) và số dòng CPU phải kiểm tra khi lọc (`WHERE`), nối bảng (`JOIN`), sắp xếp (`ORDER BY`), gom nhóm (`GROUP BY`) hoặc tìm cực trị (`MIN`/`MAX`).
+2. **Đảm bảo tính toàn vẹn dữ liệu:** Thực thi tính duy nhất (`PRIMARY KEY`, `UNIQUE`) và tăng tốc kiểm tra ràng buộc khóa ngoại (`FOREIGN KEY`).
 
-### 2.2. Primary Key vs Secondary Index & Chi phí của Index
+**Vì sao B-tree hỗ trợ đúng một số phép toán?** Vì các khóa trong cây B-tree được **lưu có thứ tự tăng/giảm liên tiếp ở nút lá**, nên B-tree hỗ trợ hiệu quả:
+- So sánh chính xác: `=`, `IN (...)`
+- Lọc theo khoảng liên tiếp: `>`, `>=`, `<`, `<=`, `BETWEEN`
+- Khớp tiền tố chuỗi: `LIKE 'prefix%'` (biết phần đầu nên định vị được điểm bắt đầu trên cây; ngược lại `LIKE '%mit'` có wildcard `%` ở đầu làm mất thứ tự tiền tố nên không tra nhánh cây được).
 
-- **Primary Key:** Định danh duy nhất mỗi dòng (InnoDB tổ chức dữ liệu vật lý của bảng theo Primary Key — Clustered Index).
-- **Secondary Index:** Cấu trúc phụ bổ sung lối truy cập theo cột khác (ví dụ `country` hay `(country, creditLimit)`).
+### 2.2. Clustered Index vs Secondary Index & Chi phí đánh đổi
 
-Index không tự động làm mọi query nhanh hơn và đi kèm chi phí:
+Trong storage engine **InnoDB** của MySQL, có hai khái niệm index cốt lõi với vai trò khác nhau:
+
+- **Clustered Index (Chỉ mục gom cụm — mặc định gắn với `PRIMARY KEY`):** Không phải chỉ mục tách rời mà là **chính cách dữ liệu bảng được lưu trữ vật lý**. Toàn bộ dữ liệu các cột của mỗi dòng được đặt ngay tại **nút lá (leaf node)** của cây B-tree sắp xếp theo `PRIMARY KEY`.
+  - *Mục tiêu:* Khi tìm hoặc quét dải theo `PRIMARY KEY`, MySQL chỉ cần duyệt đúng 1 cây B-tree là lấy được trọn vẹn cả dòng dữ liệu.
+- **Secondary Index (Chỉ mục phụ / Non-clustered Index):** Là cây B-tree tách biệt lưu giá trị cột cần tra cứu kèm theo **giá trị `PRIMARY KEY`** (không lưu toàn bộ dòng).
+  - *Mục tiêu:* Tạo thêm lối truy cập nhanh theo cột ngoài khóa chính (ví dụ `country` hay `(country, creditLimit)`). Nếu truy vấn cần thêm các cột không nằm trong secondary index, InnoDB thực hiện thêm bước **tra ngược (bookmark lookup)** dùng giá trị PK quay về Clustered Index để đọc phần dữ liệu còn lại *(kiến trúc chi tiết xem ở Phần 2)*.
+
+Index không tự động làm mọi query nhanh hơn và đi kèm chi phí đánh đổi (**Read vs Write Trade-off**):
 
 | Thành phần | Tác động |
 |---|---|
-| **Storage** | Mỗi index chiếm thêm dung lượng đĩa và bộ nhớ đệm |
-| **INSERT / UPDATE / DELETE** | Mọi thao tác thay đổi dữ liệu khóa đều phải cập nhật các index liên quan |
-| **Optimizer complexity** | Quá nhiều index làm quá trình ước lượng plan phức tạp hơn |
-| **DDL impact** | Tạo/xóa index trên bảng lớn tốn thời gian và tài nguyên hệ thống |
+| **Storage & Buffer Pool** | Mỗi index chiếm thêm dung lượng đĩa và bộ nhớ đệm RAM (Buffer Pool) |
+| **INSERT / UPDATE / DELETE** | Mọi thao tác ghi làm thay đổi cột khóa đều phải cập nhật lại các cây index liên quan |
+| **Optimizer complexity** | Quá nhiều index làm bộ tối ưu tốn thời gian ước lượng chọn plan hơn |
+| **DDL impact** | Tạo/xóa index trên bảng lớn tốn thời gian, I/O và có thể ảnh hưởng tải hệ thống |
+
+Vì vậy, **mục tiêu thiết kế index** là tối ưu theo **workload thực tế**, cân bằng giữa tốc độ đọc và chi phí ghi/lưu trữ, không tạo index tràn lan cho mọi cột.
 
 ### Bài tập thực hành
 
@@ -90,8 +100,9 @@ SHOW INDEX FROM orders;
 SHOW INDEX FROM products;
 ```
 
-- **Quy ước tên:** Đặt `idx_<table_or_feature>_<cols>` cho index thường (vd `idx_customers_country`, `idx_orders_customer_date`) và `uq_<table>_<col>` cho unique index. Tránh tên mơ hồ như `idx1`, `temp`.
-- **Lưu ý quy mô dữ liệu:** `classicmodels` nhỏ nên optimizer có thể chọn Full Table Scan dù index tồn tại. Mục tiêu của lab là nắm DDL, metadata và đọc `EXPLAIN` (để đo ms trên toàn bộ dữ liệu thực, dùng thêm trang Benchmark).
+- **Mục đích của index mặc định:** `PRIMARY KEY` vừa bảo đảm định danh duy nhất vừa đóng vai trò **Clustered Index** của bảng; các `FOREIGN KEY` cũng được InnoDB tự động tạo index để tăng tốc kiểm tra toàn vẹn tham chiếu (khi xóa/sửa bản ghi bảng cha) và tăng tốc thao tác `JOIN` giữa bảng con–cha.
+- **Quy ước đặt tên (Naming Convention):** Đặt `idx_<table_or_feature>_<cols>` cho index thường (vd `idx_customers_country`, `idx_orders_customer_date`) và `uq_<table>_<col>` cho unique index. Mục tiêu là giúp nhìn tên index trong `EXPLAIN` hoặc `SHOW INDEX` biết ngay phạm vi tác dụng, tránh tạo nhiều index trùng lặp với tên mơ hồ (`idx1`, `temp`).
+- **Lưu ý quy mô dữ liệu:** `classicmodels` nhỏ (chỉ vài chục tới vài nghìn dòng, nằm gọn trong 1–vài trang đĩa) nên optimizer có thể chọn Full Table Scan dù index tồn tại vì đọc cả bảng trong 1 lần ít tốn kém hơn duyệt index. Mục tiêu của lab là nắm DDL, metadata và đọc `EXPLAIN` (để đo ms trên toàn bộ dữ liệu thực, dùng thêm trang Benchmark).
 - **An toàn dữ liệu gốc:** Chỉ xóa các index tự tạo; giữ nguyên PK và FK index gốc của `classicmodels`.
 
 ### Bài tập thực hành
@@ -105,6 +116,8 @@ SHOW INDEX FROM products;
 ## 4. Tạo và Xóa Secondary Index
 
 ### 4.1. `CREATE INDEX` và `ALTER TABLE ... ADD INDEX`
+
+Cả hai cú pháp đều tạo **Secondary Index** bổ sung lối truy cập dữ liệu: `CREATE INDEX` ngắn gọn khi chỉ thêm một index; `ALTER TABLE` hữu ích khi cần gộp nhiều thay đổi cấu trúc bảng hoặc thêm nhiều index trong cùng một lần thao tác.
 
 ```sql
 CREATE INDEX idx_customers_country ON customers (country);
@@ -177,7 +190,8 @@ Khi dữ liệu thay đổi nhiều khiến thống kê ước lượng cũ, dù
 ANALYZE TABLE orders;
 ```
 
-để làm mới `Cardinality` (trả về bảng `Table | Op | Msg_type | Msg_text` với `status = OK`).
+- **Khái niệm Cardinality & Selectivity:** `Cardinality` là số lượng giá trị phân biệt ước lượng trong index; **Selectivity** = `Cardinality / Tổng số dòng`. Selectivity càng gần `1` (ít giá trị trùng lặp), index càng thu hẹp kết quả hiệu quả.
+- **Mục đích của Metadata & `ANALYZE TABLE`:** Query Optimizer là bộ tối ưu dựa trên chi phí (Cost-Based Optimizer) — nó dựa vào `Cardinality` để ước lượng số dòng phải đọc (`rows`) trước khi chọn index hay Full Table Scan. `ANALYZE TABLE` tính lại thống kê mẫu (trả về bảng `Table | Op | Msg_type | Msg_text` với `status = OK`) giúp optimizer không ra quyết định sai do thống kê lỗi thời; còn `SHOW INDEX` / `INFORMATION_SCHEMA.STATISTICS` giúp rà soát cấu trúc và index trùng lặp trước khi thay đổi schema.
 
 ### Bài tập thực hành
 
@@ -191,16 +205,20 @@ ANALYZE TABLE orders;
 
 ## 6. Composite Index & Leftmost-Prefix Principle
 
+**Khái niệm & Mục đích:** Composite Index `(a, b, c)` gộp nhiều cột vào **một cây B-tree duy nhất**, sắp xếp phân cấp từ trái sang phải (sắp theo `a` trước; với các dòng cùng giá trị `a` thì sắp tiếp theo `b`; cùng `a, b` thì sắp tiếp theo `c`). Mục tiêu là vừa giảm số lượng cây index phải bảo trì (một composite index `(a, b)` có thể phục vụ cả truy vấn chỉ lọc `a` lẫn lọc `(a, b)`), vừa tối ưu truy vấn có nhiều điều kiện lọc hoặc kết hợp lọc + sắp xếp (`WHERE a = ... ORDER BY b`).
+
 ```sql
 CREATE INDEX idx_orders_customer_date ON orders (customerNumber, orderDate);
 CREATE INDEX idx_customers_country_credit ON customers (country, creditLimit);
 ```
 
+**Bản chất nguyên tắc Leftmost-Prefix:** Giống như danh bạ sắp theo `(Họ, Tên)` — tìm theo `Họ` hoặc `(Họ, Tên)` thì các dòng nằm liền kề nhau thành một khối; nếu bỏ qua `Họ` và chỉ tìm theo `Tên`, các giá trị `Tên` nằm rải rác khắp cây nên không tra nhánh trực tiếp được.
+
 Với `idx_customers_country_credit (country, creditLimit)`:
 - **Dùng được index:** `WHERE country = 'USA'` và `WHERE country = 'USA' AND creditLimit >= 50000`.
-- **Không dùng trực tiếp:** `WHERE creditLimit >= 50000` (bỏ qua cột đầu tiên `country`).
+- **Không dùng trực tiếp:** `WHERE creditLimit >= 50000` (bỏ qua cột ngoài cùng bên trái `country`).
 
-Khi sắp xếp thứ tự cột `(a, b, c)`: đặt cột lọc bằng (`=`) trước cột lọc khoảng (`>=`, `BETWEEN`) hoặc sắp xếp (`ORDER BY`).
+**Vì sao đặt cột lọc bằng (`=`) trước cột lọc khoảng/sắp xếp:** Lọc `country = 'USA'` giúp thu hẹp vào đúng một nhóm con duy nhất nơi giá trị `creditLimit` đã được sắp liên tiếp tăng dần. Ngược lại, nếu cột đứng trước là điều kiện khoảng (`country > 'F'`), các giá trị `creditLimit` thuộc nhiều nước khác nhau sẽ không còn nằm theo một dải thứ tự chung để tận dụng B-tree hiệu quả cho cột sau.
 
 ### Bài tập thực hành
 
@@ -212,6 +230,8 @@ Khi sắp xếp thứ tự cột `(a, b, c)`: đặt cột lọc bằng (`=`) tr
 
 ## 7. Đọc `EXPLAIN` cơ bản & Thiết kế Index theo Workload
 
+**Mục đích của `EXPLAIN`:** Cho phép xem **kế hoạch thực thi (Execution Plan)** mà Query Optimizer dự kiến áp dụng *mà không cần chạy thật câu truy vấn*, từ đó kiểm chứng xem index mới tạo có thực sự được cân nhắc hay đang bị Full Table Scan / sắp xếp ngoài bộ nhớ (`Using filesort`).
+
 ```sql
 EXPLAIN
 SELECT orderNumber, orderDate, status
@@ -222,14 +242,14 @@ ORDER BY orderDate;
 
 | Cột EXPLAIN | Cách đọc cơ bản |
 |---|---|
-| `possible_keys` | Danh sách index ứng viên |
+| `possible_keys` | Danh sách index ứng viên optimizer nhìn thấy |
 | `key` | Index optimizer thực sự chọn (`NULL` nếu Full Table Scan `type = ALL`) |
-| `key_len` | Độ dài phần khóa được dùng |
-| `rows` & `filtered` | Số dòng ước lượng đọc và tỷ lệ lọc qua điều kiện |
-| `Extra` | `Using where`, `Using index` (Covering), `Using filesort`... |
+| `key_len` | Độ dài byte phần khóa được dùng (cho biết dùng được bao nhiêu cột trong composite index) |
+| `rows` & `filtered` | Số dòng ước lượng cần đọc và tỷ lệ % còn lại sau khi lọc điều kiện |
+| `Extra` | `Using where`, `Using index` (**Covering Index** — lấy đủ cột ngay trên lá index, không cần tra ngược bảng), `Using filesort`... |
 
-- **Không coi `key = NULL` luôn là lỗi:** Ví dụ `WHERE status = 'Shipped'` khớp 303/326 (~93%) dòng bảng `orders` nên table scan rẻ hơn lookup.
-- **Thiết kế từ workload:** Tìm ứng viên từ `WHERE`, `JOIN`, `ORDER BY`, `GROUP BY`. Nếu đã có `(customerNumber, orderDate)`, index đơn `(customerNumber)` có thể dư cho lookup nhưng cần giữ nếu đang phục vụ khóa ngoại (`FK`) hoặc workload riêng.
+- **Không coi `key = NULL` luôn là lỗi:** Đọc từng dòng qua secondary index rồi tra ngược về Clustered Index tốn **Random I/O**. Khi điều kiện lọc có độ chọn lọc thấp — ví dụ `WHERE status = 'Shipped'` khớp 303/326 (~93%) dòng bảng `orders` — thì đọc tuần tự cả bảng (**Sequential I/O**, Full Table Scan) rẻ hơn nhiều nên optimizer chủ động bỏ qua index.
+- **Thiết kế từ workload (mục tiêu tránh dư thừa):** Tìm cột ứng viên từ `WHERE`, `JOIN`, `ORDER BY`, `GROUP BY`. Nếu đã có `(customerNumber, orderDate)`, index đơn `(customerNumber)` thường dư cho truy vấn lọc nhưng vẫn cần giữ nếu đang phục vụ ràng buộc khóa ngoại (`FK`) hoặc workload riêng.
 
 ### Bài tập thực hành
 

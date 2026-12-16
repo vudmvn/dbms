@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thực hành MySQL Stored Procedures &amp; Stored Functions | DBMS</title>
-<meta name="description" content="Lab tương tác tự chấm cho MySQL Stored Procedures & Stored Functions: DELIMITER, CREATE PROCEDURE, IN/OUT/INOUT, IF/CASE/LOOP/WHILE/REPEAT, Cursor, Prepared Statement, CREATE FUNCTION và INFORMATION_SCHEMA.ROUTINES.">
+<meta name="description" content="Lab tương tác tự chấm cho MySQL Stored Procedures &amp; Stored Functions: DELIMITER, CREATE PROCEDURE, IN/OUT/INOUT, IF/CASE/LOOP/WHILE/REPEAT, Cursor, Prepared Statement, CREATE FUNCTION và INFORMATION_SCHEMA.ROUTINES.">
 <link rel="icon" href="../../../../favicon.ico" type="image/x-icon">
 <style>
 :root {
-  --bg: #f8fafc;
+  --bg: #f5f8fc;
   --surface: #ffffff;
   --surface-alt: #f1f5f9;
   --text: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
+  --muted: #5b6b82;
+  --line: #dbe4f0;
   --primary: #1d4ed8;
   --primary-dark: #0f172a;
   --primary-sub: #eff6ff;
@@ -26,11 +26,12 @@
   --purple: #6d28d9;
   --purple-sub: #f5f3ff;
   --cyan: #0e7490;
-  --code-bg: #0f172a;
-  --code-text: #e2e8f0;
-  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.1);
-  --radius: 12px;
+  --cyan-sub: #ecfeff;
+  --code-bg: #f8fafc;
+  --code-text: #152841;
+  --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+  --radius: 13px;
 }
 
 * { box-sizing: border-box; }
@@ -41,14 +42,16 @@ body {
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   line-height: 1.6;
+  overflow-x: clip;
 }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.wrap { max-width: 1260px; margin: 0 auto; padding: 0 20px; }
 
+/* Hero */
 header.hero {
-  background: linear-gradient(135deg, #091322 0%, #312e81 55%, #1d4ed8 100%);
+  background: linear-gradient(130deg, #091322 0%, #312e81 55%, #1d4ed8 100%);
   color: #fff;
-  padding: 38px 0 34px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  padding: 36px 0 32px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
 }
 .hero-nav {
   display: flex;
@@ -59,14 +62,18 @@ header.hero {
   font-size: 13px;
 }
 .hero-nav a {
-  color: #93c5fd;
+  color: #bae6fd;
   text-decoration: none;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  transition: all 0.15s ease;
 }
-.hero-nav a:hover { text-decoration: underline; color: #fff; }
+.hero-nav a:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
 .hero-tag {
   display: inline-block;
   font-size: 11.5px;
@@ -81,16 +88,16 @@ header.hero {
 }
 header.hero h1 {
   margin: 0 0 10px;
-  font-size: clamp(23px, 4vw, 35px);
+  font-size: clamp(23px, 3.8vw, 35px);
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.24;
   letter-spacing: -0.02em;
 }
 header.hero p {
   margin: 0 0 16px;
   font-size: 15px;
   color: #e2e8f0;
-  max-width: 900px;
+  max-width: 920px;
 }
 .hero-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .hero-chip {
@@ -102,6 +109,7 @@ header.hero p {
   font-weight: 500;
 }
 
+/* Sticky Bar */
 .sticky-bar {
   position: sticky;
   top: 0;
@@ -109,21 +117,29 @@ header.hero p {
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
-  padding: 10px 0;
+  padding: 10px 0 8px;
   box-shadow: var(--shadow);
 }
 .sticky-in {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
 }
-.nav-links { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0; }
+.nav-links {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+}
 .nav-btn {
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12.8px;
+  font-weight: 650;
   color: var(--muted);
   padding: 6px 13px;
   border-radius: 999px;
@@ -145,7 +161,7 @@ header.hero p {
   font-weight: 700;
   background: #eef2ff;
   color: var(--primary);
-  padding: 5px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
   border: 1px solid #c7d2fe;
 }
@@ -169,8 +185,9 @@ header.hero p {
   transition: width 0.3s ease;
 }
 
+/* Main & Sections */
 main { padding: 28px 0 60px; }
-section { margin-bottom: 40px; scroll-margin-top: 90px; }
+section { margin-bottom: 42px; scroll-margin-top: 94px; }
 h2 {
   font-size: 23px;
   font-weight: 800;
@@ -191,6 +208,8 @@ h2 {
   padding: 20px;
   box-shadow: var(--shadow);
   margin-bottom: 18px;
+  min-width: 0;
+  max-width: 100%;
 }
 .card h3 {
   margin: 0 0 10px;
@@ -202,18 +221,35 @@ h2 {
   flex-wrap: wrap;
 }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.grid-playground { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 20px; }
-@media (max-width: 940px) {
-  .grid-2, .grid-playground { grid-template-columns: 1fr; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.grid-playground {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(330px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.grid-practice {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.85fr) minmax(0, 1.65fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .grid-2, .grid-3, .grid-playground, .grid-practice { grid-template-columns: 1fr; }
 }
 
 .badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 3px 9px;
   border-radius: 6px;
   font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.35;
 }
 .badge-blue { background: #dbeafe; color: #1e40af; }
 .badge-green { background: #dcfce7; color: #166534; }
@@ -224,10 +260,13 @@ h2 {
 
 .callout {
   padding: 13px 16px;
-  border-radius: 9px;
+  border-radius: 10px;
   margin: 12px 0;
-  font-size: 13.5px;
+  font-size: 13.6px;
   border-left: 4px solid;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .callout-info { background: var(--primary-sub); border-color: var(--primary); color: #1e3a8a; }
 .callout-success { background: var(--green-sub); border-color: var(--green); color: #14532d; }
@@ -235,6 +274,10 @@ h2 {
 .callout-danger { background: var(--red-sub); border-color: var(--red); color: #7f1d1d; }
 
 button, input, select, textarea { font-family: inherit; font-size: 14px; }
+button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
 code {
   background: #f1f5f9;
   color: #0f172a;
@@ -242,33 +285,57 @@ code {
   border-radius: 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.9em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
+.code-wrap { position: relative; margin: 8px 0; max-width: 100%; }
 pre.codebox {
   background: var(--code-bg);
   color: var(--code-text);
-  padding: 12px 14px;
+  border: 1px solid var(--line);
+  padding: 12px 66px 12px 14px;
   border-radius: 9px;
   overflow-x: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12.8px;
   line-height: 1.55;
-  margin: 8px 0;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 100%;
 }
+.copy-btn {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.94);
+  color: #334155;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.copy-btn:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
 .code-editor {
   width: 100%;
-  min-height: 190px;
+  min-height: 195px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 13.5px;
-  line-height: 1.58;
-  background: #0f172a;
-  color: #f8fafc;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 12px 14px;
+  line-height: 1.6;
+  background: #ffffff;
+  color: #152841;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 13px 14px;
   resize: vertical;
   tab-size: 2;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
 }
-.code-editor:focus { outline: 2px solid #3b82f6; border-color: #3b82f6; }
+.code-editor::placeholder { color: #94a3b8; }
+.code-editor:focus { outline: 3px solid #bfdbfe; border-color: #2563eb; }
 
 .btn {
   display: inline-flex;
@@ -283,6 +350,7 @@ pre.codebox {
   border: 1px solid transparent;
   transition: all 0.15s ease;
   white-space: nowrap;
+  max-width: 100%;
 }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover { background: #1e40af; }
@@ -292,13 +360,17 @@ pre.codebox {
 .btn-success:hover { background: #166534; }
 .btn-amber { background: var(--amber); color: #fff; }
 .btn-amber:hover { background: #92400e; }
+.btn-purple { background: var(--purple); color: #fff; }
+.btn-purple:hover { background: #5b21b6; }
 .btn-danger { background: #fff; border-color: #fca5a5; color: var(--red); }
 .btn-danger:hover { background: var(--red-sub); }
 .btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 6px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .table-scroll {
   overflow: auto;
-  max-height: 300px;
+  max-height: 310px;
+  max-width: 100%;
   border: 1px solid var(--line);
   border-radius: 8px;
   margin: 10px 0;
@@ -314,10 +386,40 @@ table.data-table th {
   white-space: nowrap;
   position: sticky;
   top: 0;
+  z-index: 2;
 }
 table.data-table td { padding: 7px 11px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+table.data-table.wrap-cells th,
+table.data-table.wrap-cells td {
+  white-space: normal;
+  word-break: break-word;
+}
 table.data-table tr:last-child td { border-bottom: none; }
 table.data-table tr:hover td { background: #f8fafc; }
+
+/* Simulators */
+.sim-box {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.sim-controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.sim-pill {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  max-width: 100%;
+}
+.sim-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
 .inspector-panel {
   background: #fff;
@@ -325,50 +427,117 @@ table.data-table tr:hover td { background: #f8fafc; }
   border-radius: var(--radius);
   padding: 16px;
   box-shadow: 0 4px 14px rgba(67, 56, 202, 0.1);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 .output-box {
   background: #f8fafc;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 12px;
-  min-height: 85px;
-  max-height: 340px;
+  min-height: 90px;
+  max-height: 360px;
+  max-width: 100%;
   overflow: auto;
   font-size: 13px;
 }
 .stmt-msg {
-  padding: 6px 10px;
-  border-radius: 6px;
-  margin-bottom: 6px;
-  font-size: 12.5px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  margin-bottom: 7px;
+  font-size: 12.8px;
   border-left: 3px solid;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
+.stmt-msg:last-child { margin-bottom: 0; }
 .stmt-msg.ok { background: var(--green-sub); border-color: var(--green); color: #14532d; }
 .stmt-msg.warn { background: var(--amber-sub); border-color: var(--amber); color: #78350f; }
 .stmt-msg.err { background: var(--red-sub); border-color: var(--red); color: #7f1d1d; }
+pre.vertical-row {
+  background: #f8fafc;
+  color: #152841;
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.2px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 100%;
+  margin: 4px 0 0;
+}
+
+/* Practice Tasks */
+.practice-summary-bar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.filter-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--muted);
+}
+.filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
 .task-sidebar-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 560px;
+  max-height: 680px;
   overflow-y: auto;
   padding-right: 4px;
 }
+.task-group-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475569;
+  padding: 8px 6px 3px;
+  border-bottom: 1px solid var(--line);
+  margin-top: 4px;
+}
+.task-group-hdr:first-child { margin-top: 0; padding-top: 2px; }
 .task-pill {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 8px 11px;
+  padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: #fff;
   cursor: pointer;
   text-align: left;
-  font-size: 12.8px;
+  font-size: 12.6px;
   transition: all 0.15s;
+  max-width: 100%;
 }
+.task-pill > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.task-pill .badge { flex-shrink: 0; white-space: nowrap; }
 .task-pill:hover { border-color: #93c5fd; background: #f8fafc; }
 .task-pill.active { border-color: var(--primary); background: var(--primary-sub); font-weight: 700; }
 .task-pill.solved { border-color: #86efac; background: var(--green-sub); }
@@ -387,26 +556,60 @@ table.data-table tr:hover td { background: #f8fafc; }
   border-radius: 8px;
   font-weight: 600;
   color: var(--primary-dark);
+  width: 100%;
   max-width: 100%;
+  flex: 1 1 220px;
+  min-width: 0;
 }
 .task-status { padding: 11px 14px; border-radius: 8px; margin-top: 10px; font-size: 13.5px; }
 .task-status.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
 .task-status.fail { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 .task-status.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
 
+details.schema-drawer {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f8fafc;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13px; color: var(--primary); }
+.schema-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (max-width: 680px) { .schema-chips-grid { grid-template-columns: 1fr; } }
+.schema-mini-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  min-width: 0;
+}
+.schema-mini-card strong { color: var(--primary); }
+.schema-mini-card .cols { color: #475569; margin-top: 3px; word-break: break-word; }
+
+/* Quizzes */
 .quiz-item {
   border: 1px solid var(--line);
   background: #fff;
-  border-radius: 10px;
+  border-radius: 11px;
   padding: 16px;
   margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .quiz-title { font-size: 14.5px; font-weight: 700; margin-bottom: 10px; }
-.quiz-options { display: grid; gap: 7px; }
+.quiz-options { display: grid; gap: 7px; min-width: 0; }
 .quiz-label {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 9px;
   padding: 9px 12px;
   border-radius: 8px;
   background: var(--surface-alt);
@@ -414,18 +617,25 @@ table.data-table tr:hover td { background: #f8fafc; }
   cursor: pointer;
   font-size: 13.5px;
   transition: all 0.15s ease;
+  min-width: 0;
+  max-width: 100%;
 }
+.quiz-label span { min-width: 0; overflow-wrap: anywhere; }
 .quiz-label:hover { background: #e2e8f0; }
 .quiz-label.correct { background: #dcfce7 !important; border-color: #86efac; color: #166534; font-weight: 600; }
 .quiz-label.wrong { background: #fee2e2 !important; border-color: #fca5a5; color: #991b1b; }
-.quiz-feedback { margin-top: 8px; padding: 9px 12px; border-radius: 6px; font-size: 13px; display: none; }
+.quiz-feedback { margin-top: 9px; padding: 9px 12px; border-radius: 7px; font-size: 13px; display: none; }
 
+/* Certificate */
 .cert-section {
   background: linear-gradient(135deg, #0f172a 0%, #312e81 100%);
   color: #fff;
   border-radius: var(--radius);
   padding: 26px;
   box-shadow: var(--shadow-lg);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 .student-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
 .student-input {
@@ -435,8 +645,16 @@ table.data-table tr:hover td { background: #f8fafc; }
   background: #1e293b;
   color: #fff;
   font-size: 13.5px;
+  max-width: 100%;
+  min-width: 0;
 }
 .student-input::placeholder { color: #94a3b8; }
+@media (max-width: 640px) {
+  .wrap { padding: 0 12px; }
+  .card, .inspector-panel, .cert-section { padding: 14px; }
+  .btn { white-space: normal; text-align: center; }
+  .student-input { width: 100%; flex: 1 1 100%; }
+}
 #certCanvas {
   display: none;
   max-width: 100%;
@@ -466,21 +684,21 @@ table.data-table tr:hover td { background: #f8fafc; }
   <div class="wrap">
     <div class="hero-nav">
       <a href="../../../../index.html">← Trang chủ Khóa học DBMS</a>
-      <span>/</span>
       <a href="stored-procedure-1.md">📖 Bài 1: Cơ bản</a>
       <a href="stored-procedure-2.md">📖 Bài 2: IF/Loop</a>
       <a href="stored-procedure-3.md">📖 Bài 3: Cursor/Prepared</a>
       <a href="stored-procedure-4.md">📖 Bài 4: Stored Function</a>
+      <span class="hero-tag">MySQL Stored Routines Interactive Lab v2</span>
     </div>
-    <span class="hero-tag" style="margin-bottom:8px;">MySQL Stored Routines Interactive Lab</span>
     <h1>Thực hành MySQL Stored Procedures &amp; Stored Functions</h1>
     <p>
-      Thực hành lập trình phía Server trên <code>classicmodels</code>: <code>DELIMITER</code>, <code>CREATE PROCEDURE</code>, tham số <code>IN / OUT / INOUT</code>, <code>IF / CASE / LOOP / WHILE / REPEAT</code>, <code>CURSOR</code>, <code>PREPARE / EXECUTE</code>, <code>CREATE FUNCTION</code> và tra cứu <code>INFORMATION_SCHEMA.ROUTINES</code>.
+      Thực hành lập trình phía Server trên <code>classicmodels</code>: <code>DELIMITER</code>, <code>CREATE PROCEDURE</code>, tham số <code>IN / OUT / INOUT</code>, <code>IF / CASE / LOOP / WHILE / REPEAT</code>, <code>ITERATE / LEAVE</code>, <code>CURSOR</code>, <code>PREPARE / EXECUTE</code>, <code>CREATE FUNCTION</code> và tra cứu <code>INFORMATION_SCHEMA.ROUTINES</code>.
     </p>
     <div class="hero-chips">
-      <span class="hero-chip">🎯 15 Bài tập SQL tự chấm (60đ)</span>
+      <span class="hero-chip">🎯 20 Bài tập SQL tự chấm (60đ)</span>
       <span class="hero-chip">💡 10 Câu trắc nghiệm lý thuyết (40đ)</span>
       <span class="hero-chip">⚡ Dual-Engine: SQLite WASM + MySQL Routine Interpreter</span>
+      <span class="hero-chip">🧪 Mô phỏng IN/OUT/INOUT &amp; WHILE vs REPEAT</span>
       <span class="hero-chip">🏆 Xuất CSV &amp; Chứng nhận PNG 2x High-DPI</span>
     </div>
   </div>
@@ -490,10 +708,10 @@ table.data-table tr:hover td { background: #f8fafc; }
   <div class="wrap">
     <div class="sticky-in">
       <nav class="nav-links" aria-label="Điều hướng nhanh">
-        <a class="nav-btn" href="#overview">1. Procedure vs Function</a>
+        <a class="nav-btn active" href="#overview">1. Procedure vs Function</a>
         <a class="nav-btn" href="#control-flow">2. Rẽ nhánh, Vòng lặp &amp; Cursor</a>
         <a class="nav-btn" href="#playground">3. Routine Playground</a>
-        <a class="nav-btn" href="#practice">4. Bài tập Tự chấm (15 Bài)</a>
+        <a class="nav-btn" href="#practice">4. Bài tập Tự chấm (20 Bài)</a>
         <a class="nav-btn" href="#quizzes">5. Trắc nghiệm (10 Câu)</a>
         <a class="nav-btn" href="#certificate">6. Điểm &amp; Chứng nhận</a>
       </nav>
@@ -510,77 +728,188 @@ table.data-table tr:hover td { background: #f8fafc; }
 
 <main class="wrap">
 
-  <!-- SECTION 1 -->
+  <!-- SECTION 1: SEQUENTIAL THEORY (ONLY SIDE-BY-SIDE FOR EXPLICIT COMPARISON) -->
   <section id="overview">
-    <h2>1. Stored Procedure vs Stored Function &amp; Tham số</h2>
-    <p class="section-desc">Stored Routine đóng gói logic SQL ngay trên MySQL Server. Hiểu rõ khi nào dùng Procedure (`CALL`) và khi nào dùng Function (trong biểu thức `SELECT`).</p>
+    <h2>1. Stored Procedure vs Stored Function, DELIMITER &amp; Tham số</h2>
+    <p class="section-desc">Stored Routine đóng gói logic SQL ngay trên MySQL Server. Dưới đây là trình tự từ so sánh tổng quan đến cú pháp <code>DELIMITER</code>, cơ chế tham số và quản trị metadata.</p>
 
-    <div class="grid-2">
-      <div class="card">
-        <h3><span class="badge badge-blue">So sánh</span> Procedure vs Function</h3>
-        <table class="data-table">
+    <!-- 1.1 Explicit Comparison -->
+    <div class="card">
+      <h3><span class="badge badge-blue">1.1 Bản chất &amp; So sánh</span> Stored Procedure vs Stored Function</h3>
+      <p style="font-size:13.6px;margin:0 0 10px;"><strong>Mục đích thiết kế:</strong> <em>Stored Procedure</em> dùng để đóng gói một chuỗi tác vụ/nghiệp vụ SQL chạy phía server (đọc/ghi bảng, kiểm soát transaction), còn <em>Stored Function</em> dùng để đóng gói phép tính hoặc tra cứu đơn trị nhúng trực tiếp vào câu truy vấn SQL.</p>
+      <div class="table-scroll" style="max-height:none;">
+        <table class="data-table wrap-cells">
           <thead>
             <tr><th>Tiêu chí</th><th>Stored Procedure</th><th>Stored Function</th></tr>
           </thead>
           <tbody>
-            <tr><td>Cách gọi</td><td><code>CALL sp_name(...);</code></td><td>Gọi trong biểu thức: <code>SELECT fn_name(...)</code></td></tr>
-            <tr><td>Tham số</td><td><code>IN</code>, <code>OUT</code>, <code>INOUT</code></td><td>Chỉ có tham số đầu vào (<code>IN</code>)</td></tr>
-            <tr><td>Giá trị trả về</td><td>Trả nhiều result set hoặc qua <code>OUT</code></td><td>Bắt buộc <code>RETURNS</code> &amp; <code>RETURN val;</code></td></tr>
-            <tr><td>Characteristics</td><td>Không bắt buộc</td><td><code>DETERMINISTIC</code>, <code>READS SQL DATA</code>, <code>NO SQL</code></td></tr>
+            <tr><td>Cách gọi</td><td><code>CALL sp_name(...);</code></td><td>Gọi trực tiếp trong biểu thức: <code>SELECT fn_name(...)</code>, <code>WHERE</code>, <code>ORDER BY</code></td></tr>
+            <tr><td>Tham số</td><td>Hỗ trợ <code>IN</code>, <code>OUT</code>, <code>INOUT</code></td><td>Chỉ có tham số đầu vào (<code>IN</code>)</td></tr>
+            <tr><td>Giá trị trả về</td><td>Trả 0..N result set hoặc gán qua biến <code>OUT</code>/<code>INOUT</code></td><td>Bắt buộc khai báo <code>RETURNS</code> &amp; trả đúng 1 giá trị bằng <code>RETURN val;</code></td></tr>
+            <tr><td>Tác động dữ liệu &amp; Transaction</td><td>Cho phép <code>INSERT/UPDATE/DELETE</code> và điều khiển transaction</td><td>Không trả result set; hạn chế thao tác ghi dữ liệu lên bảng đang truy vấn</td></tr>
+            <tr><td>Characteristics</td><td>Không bắt buộc (mặc định <code>CONTAINS SQL</code>)</td><td><code>DETERMINISTIC</code>, <code>READS SQL DATA</code>, <code>NO SQL</code></td></tr>
           </tbody>
         </table>
       </div>
+    </div>
 
-      <div class="card">
-        <h3><span class="badge badge-purple">Cú pháp</span> DELIMITER &amp; IN / OUT / INOUT</h3>
-        <pre class="codebox">DELIMITER $$
-CREATE PROCEDURE sp_lab_count_orders(
-    IN p_cust INT, OUT p_total INT
-)
+    <!-- 1.2 Sequential: DELIMITER, Local Vars & Parameter Modes -->
+    <div class="card">
+      <h3><span class="badge badge-purple">1.2 Cú pháp, Biến &amp; Tham số</span> DELIMITER, Biến cục bộ vs Session và IN / OUT / INOUT</h3>
+      <p style="font-size:13.6px;margin:0 0 8px;"><strong>Mục đích của <code>DELIMITER $$</code>:</strong> Tạm đổi dấu kết thúc lệnh phía client từ <code>;</code> sang <code>$$</code> để MySQL không hiểu nhầm dấu <code>;</code> bên trong thân <code>BEGIN ... END</code> là điểm kết thúc câu lệnh <code>CREATE PROCEDURE</code>.</p>
+      <div class="code-wrap">
+        <pre class="codebox" id="spSyntaxCode">DELIMITER $$
+CREATE PROCEDURE sp_lab_count_orders(IN p_cust INT, OUT p_total INT)
 BEGIN
     SELECT COUNT(*) INTO p_total
-    FROM orders WHERE customerNumber = p_cust;
+    FROM orders
+    WHERE customerNumber = p_cust;
 END$$
 DELIMITER ;
 
 CALL sp_lab_count_orders(103, @order_count);
 SELECT @order_count AS totalOrders;</pre>
+        <button type="button" class="copy-btn" data-copy="spSyntaxCode">Copy</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="callout callout-info" style="margin:0;">
+          <strong>Biến cục bộ (<code>DECLARE v_x INT DEFAULT 0;</code>):</strong><br>
+          Chỉ tồn tại bên trong block <code>BEGIN ... END</code> chứa nó; bắt buộc khai báo ở <strong>đầu block</strong> trước mọi lệnh thực thi. Khi dùng <code>SELECT ... INTO v_x</code>, truy vấn chỉ được trả tối đa 1 dòng.
+        </div>
+        <div class="callout callout-warn" style="margin:0;">
+          <strong>Biến phiên (<code>@x</code> — Session Variable):</strong><br>
+          Tồn tại suốt phiên kết nối hiện tại, không cần <code>DECLARE</code> trước, dùng để truyền/nhận giá trị khi gọi <code>CALL sp(..., @x)</code> với tham số <code>OUT</code> hoặc <code>INOUT</code>.
+        </div>
+      </div>
+
+      <div class="sim-box">
+        <div style="font-size:12.8px;font-weight:700;margin-bottom:6px;color:var(--primary-dark);">🧪 Mô phỏng so sánh tham số <code>IN</code> vs <code>OUT</code> vs <code>INOUT</code> (giả sử ban đầu <code>@x = 100</code>):</div>
+        <div class="sim-controls">
+          <button type="button" class="sim-pill active" data-param-sim="in">IN p INT</button>
+          <button type="button" class="sim-pill" data-param-sim="out">OUT p INT</button>
+          <button type="button" class="sim-pill" data-param-sim="inout">INOUT p INT</button>
+        </div>
+        <div id="paramSimOut" style="font-size:13px;"></div>
+      </div>
+    </div>
+
+    <!-- 1.3 Sequential: Lifecycle, Characteristics & Metadata -->
+    <div class="card">
+      <h3><span class="badge badge-cyan">1.3 Vòng đời, Characteristics &amp; Metadata</span> Sửa, Xóa và Kiểm tra Stored Routine</h3>
+      <ul style="margin:0 0 10px;padding-left:18px;font-size:13.6px;line-height:1.75;">
+        <li><strong>Sửa thân Procedure/Function:</strong> MySQL không hỗ trợ <code>CREATE OR REPLACE PROCEDURE</code>, còn <code>ALTER PROCEDURE/FUNCTION</code> chỉ sửa thuộc tính metadata (như <code>COMMENT</code>, <code>SQL SECURITY</code>). Để sửa logic thân, hãy xem lại mã nguồn bằng <code>SHOW CREATE</code>, sau đó <code>DROP ... IF EXISTS</code> rồi <code>CREATE</code> lại.</li>
+        <li><strong>Characteristics của Function:</strong> <code>DETERMINISTIC</code> (cùng input luôn cho cùng output) vs <code>NOT DETERMINISTIC</code>; mức truy cập dữ liệu gồm <code>NO SQL</code> (thuần tính toán), <code>READS SQL DATA</code> (có <code>SELECT</code> đọc bảng), <code>MODIFIES SQL DATA</code> hoặc <code>CONTAINS SQL</code>.</li>
+        <li><strong>Tra cứu Metadata:</strong> Dùng <code>SHOW PROCEDURE STATUS</code>, <code>SHOW FUNCTION STATUS</code> hoặc truy vấn <code>INFORMATION_SCHEMA.ROUTINES</code>.</li>
+      </ul>
+      <div class="code-wrap">
+        <pre class="codebox" id="spMetaCode">SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';
+SHOW FUNCTION STATUS WHERE Db = 'classicmodels';
+SHOW CREATE PROCEDURE sp_lab_count_orders\G
+SHOW CREATE FUNCTION fn_lab_order_total\G
+
+ALTER PROCEDURE sp_lab_count_orders COMMENT 'Dem so don hang theo khach';
+
+SELECT ROUTINE_NAME, ROUTINE_TYPE, IS_DETERMINISTIC, SQL_DATA_ACCESS
+FROM INFORMATION_SCHEMA.ROUTINES
+WHERE ROUTINE_SCHEMA = 'classicmodels'
+ORDER BY ROUTINE_NAME;</pre>
+        <button type="button" class="copy-btn" data-copy="spMetaCode">Copy</button>
       </div>
     </div>
   </section>
 
-  <!-- SECTION 2 -->
+  <!-- SECTION 2: SEQUENTIAL CONTROL FLOW, LOOPS, CURSOR & PREPARED -->
   <section id="control-flow">
     <h2>2. Điều kiện, Vòng lặp, Cursor &amp; Prepared Statement</h2>
-    <p class="section-desc">MySQL hỗ trợ lập trình thủ tục đầy đủ bên trong block <code>BEGIN ... END</code> với biến cục bộ (<code>DECLARE</code>), cấu trúc điều khiển và truy vấn động.</p>
+    <p class="section-desc">Trình tự lập trình bên trong khối <code>BEGIN ... END</code>: biến cục bộ (<code>DECLARE</code>), cấu trúc rẽ nhánh, vòng lặp, duyệt con trỏ và truy vấn động an toàn.</p>
 
-    <div class="grid-2">
-      <div class="card">
-        <h3><span class="badge badge-green">Control Flow</span> IF / CASE / LOOP / WHILE / REPEAT</h3>
-        <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.75;">
-          <li><code>IF ... THEN ... ELSEIF ... ELSE ... END IF;</code> — rẽ nhánh theo điều kiện.</li>
-          <li><code>CASE ... WHEN ... THEN ... ELSE ... END CASE;</code> — hỗ trợ cả simple CASE và searched CASE.</li>
-          <li><code>LOOP ... LEAVE label; ... END LOOP;</code> — lặp vô hạn đến khi gặp <code>LEAVE</code>.</li>
-          <li><code>WHILE cond DO ... END WHILE;</code> — kiểm tra điều kiện <em>trước</em> mỗi vòng lặp.</li>
-          <li><code>REPEAT ... UNTIL cond END REPEAT;</code> — chạy thân <em>ít nhất 1 lần</em>, dừng khi <code>cond</code> đúng.</li>
-        </ul>
+    <!-- 2.1 Branching -->
+    <div class="card">
+      <h3><span class="badge badge-green">2.1 Rẽ nhánh</span> IF / ELSEIF / ELSE &amp; So sánh 2 dạng CASE</h3>
+      <p style="font-size:13.6px;margin:0 0 10px;"><code>IF cond THEN ... ELSEIF cond2 THEN ... ELSE ... END IF;</code> là cấu trúc điều khiển luồng thực thi nhiều câu lệnh (khác với hàm biểu thức <code>IF(cond, val1, val2)</code> trong <code>SELECT</code>). Khi có nhiều nhánh rời rạc, dùng <code>CASE</code> statement theo 2 dạng sau:</p>
+      <div class="grid-2">
+        <div class="callout callout-info" style="margin:0;">
+          <strong>Simple CASE (so khớp 1 biểu thức):</strong><br>
+          <code>CASE p_status</code><br>
+          <code>&nbsp;&nbsp;WHEN 'Shipped' THEN SET p_lbl = 'Da giao';</code><br>
+          <code>&nbsp;&nbsp;ELSE SET p_lbl = 'Khac';</code><br>
+          <code>END CASE;</code>
+        </div>
+        <div class="callout callout-warn" style="margin:0;">
+          <strong>Searched CASE (nhiều biểu thức điều kiện):</strong><br>
+          <code>CASE</code><br>
+          <code>&nbsp;&nbsp;WHEN v_lim &gt;= 100000 THEN SET p_tier = 'PLATINUM';</code><br>
+          <code>&nbsp;&nbsp;WHEN v_lim &gt;= 50000 THEN SET p_tier = 'GOLD';</code><br>
+          <code>&nbsp;&nbsp;ELSE SET p_tier = 'SILVER';</code><br>
+          <code>END CASE;</code>
+        </div>
+      </div>
+      <div class="callout callout-danger" style="margin:12px 0 0;">
+        <strong>Lưu ý lỗi 1339 (<code>Case not found</code>):</strong> Khác với <code>CASE ... END</code> trong biểu thức <code>SELECT</code> (trả <code>NULL</code> nếu thiếu <code>ELSE</code>), câu lệnh <code>CASE ... END CASE;</code> trong procedure sẽ báo lỗi <code>ERROR 1339</code> nếu không có nhánh <code>WHEN</code> nào khớp và bạn quên <code>ELSE</code>.
+      </div>
+    </div>
+
+    <!-- 2.2 Loops Comparison & Simulator -->
+    <div class="card">
+      <h3><span class="badge badge-blue">2.2 Vòng lặp</span> So sánh LOOP, WHILE và REPEAT</h3>
+      <div class="table-scroll" style="max-height:none;">
+        <table class="data-table wrap-cells">
+          <thead>
+            <tr><th>Cấu trúc</th><th>Thời điểm kiểm tra điều kiện</th><th>Số lần chạy tối thiểu</th><th>Điều khiển luồng</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>LOOP ... END LOOP;</code></td><td>Tự kiểm tra trong thân bằng <code>IF ... LEAVE</code></td><td>Không giới hạn</td><td><code>LEAVE label;</code> (thoát), <code>ITERATE label;</code> (lượt kế)</td></tr>
+            <tr><td><code>WHILE cond DO ... END WHILE;</code></td><td>Kiểm tra <strong>trước</strong> mỗi lượt (tiếp tục khi <code>cond</code> đúng)</td><td><strong>0 lần</strong></td><td>Hỗ trợ nhãn + <code>LEAVE</code> / <code>ITERATE</code></td></tr>
+            <tr><td><code>REPEAT ... UNTIL cond END REPEAT;</code></td><td>Kiểm tra <strong>sau</strong> mỗi lượt (dừng khi <code>cond</code> đúng)</td><td><strong>Ít nhất 1 lần</strong></td><td>Lưu ý: <em>không</em> đặt dấu <code>;</code> ngay trước <code>UNTIL</code></td></tr>
+          </tbody>
+        </table>
       </div>
 
-      <div class="card">
-        <h3><span class="badge badge-cyan">Cursor &amp; Dynamic SQL</span> Thứ tự DECLARE chuẩn</h3>
-        <pre class="codebox">-- Thứ tự bắt buộc trong BEGIN ... END:
--- 1. DECLARE biến cục bộ
--- 2. DECLARE CURSOR
--- 3. DECLARE HANDLER (CONTINUE HANDLER FOR NOT FOUND)
-DECLARE done INT DEFAULT 0;
-DECLARE cur CURSOR FOR SELECT amount FROM payments;
-DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+      <div class="sim-box">
+        <div style="font-size:12.8px;font-weight:700;margin-bottom:6px;">🧪 Mô phỏng so sánh <code>WHILE</code> vs <code>REPEAT</code> với giá trị biên <code>p_n = 0</code> (khởi tạo <code>i = 1</code>):</div>
+        <div class="sim-controls">
+          <button type="button" class="sim-pill active" data-loop-sim="while">WHILE i &lt;= 0 DO ... END WHILE</button>
+          <button type="button" class="sim-pill" data-loop-sim="repeat">REPEAT ... UNTIL i &gt; 0 END REPEAT</button>
+        </div>
+        <div id="loopSimOut" style="font-size:13px;"></div>
+      </div>
+    </div>
+
+    <!-- 2.3 Cursor -->
+    <div class="card">
+      <h3><span class="badge badge-cyan">2.3 Cursor</span> Bản chất, Thứ tự DECLARE bắt buộc &amp; Handler</h3>
+      <p style="font-size:13.6px;margin:0 0 8px;"><strong>Mục đích &amp; Trade-off:</strong> <code>CURSOR</code> cho phép duyệt tuần tự từng dòng kết quả trong procedure khi logic xử lý quá phức tạp cho một câu SQL tập hợp (set-based). Tuy nhiên, luôn ưu tiên viết truy vấn set-based trước vì Cursor xử lý từng dòng tốn I/O và chậm hơn. Trong một khối <code>BEGIN ... END</code>, MySQL bắt buộc khai báo đúng thứ tự: <strong>1) Biến cục bộ → 2) CURSOR → 3) HANDLER</strong> (sai thứ tự gây lỗi 1337/1338).</p>
+      <div class="code-wrap">
+        <pre class="codebox" id="cursorSyntaxCode">DECLARE done INT DEFAULT 0;                                -- 1. Biến cục bộ
+DECLARE v_amt DECIMAL(10,2) DEFAULT 0;
+DECLARE cur CURSOR FOR SELECT amount FROM payments;        -- 2. CURSOR
+DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;       -- 3. HANDLER (tránh lỗi 1329)
+
 OPEN cur;
 read_loop: LOOP
     FETCH cur INTO v_amt;
     IF done = 1 THEN LEAVE read_loop; END IF;
-END LOOP;
+    -- Xử lý từng dòng tại đây
+END LOOP read_loop;
 CLOSE cur;</pre>
+        <button type="button" class="copy-btn" data-copy="cursorSyntaxCode">Copy</button>
+      </div>
+    </div>
+
+    <!-- 2.4 Prepared Statement -->
+    <div class="card">
+      <h3><span class="badge badge-purple">2.4 Dynamic SQL</span> Prepared Statement (<code>PREPARE</code> / <code>EXECUTE</code> / <code>DEALLOCATE</code>)</h3>
+      <p style="font-size:13.6px;margin:0 0 8px;">Prepared Statement biên dịch khung SQL động và bind tham số giá trị qua <code>?</code> để chống SQL Injection. Lưu ý: <code>?</code> chỉ thay thế cho giá trị (literal), không thay cho tên bảng/tên cột (cần kiểm soát bằng whitelist).</p>
+      <div class="code-wrap">
+        <pre class="codebox" id="prepSyntaxCode">SET @sql_stmt = 'SELECT customerNumber, customerName FROM customers WHERE country = ? LIMIT ?';
+SET @c = 'USA';
+SET @lim = 3;
+
+PREPARE ps_cust FROM @sql_stmt;
+EXECUTE ps_cust USING @c, @lim;
+DEALLOCATE PREPARE ps_cust;</pre>
+        <button type="button" class="copy-btn" data-copy="prepSyntaxCode">Copy</button>
       </div>
     </div>
   </section>
@@ -588,7 +917,7 @@ CLOSE cur;</pre>
   <!-- SECTION 3: PLAYGROUND -->
   <section id="playground">
     <h2>3. Routine Playground &amp; Live Catalog Inspector</h2>
-    <p class="section-desc">Thử tạo Procedure, Function, biến phiên <code>@var</code>, vòng lặp, Cursor và Prepared Statement. Bảng bên phải hiển thị các Routine đang lưu và giá trị biến Session hiện tại.</p>
+    <p class="section-desc">Thử tạo Procedure, Function, biến phiên <code>@var</code>, vòng lặp, Cursor và Prepared Statement. Bảng bên phải hiển thị các Routine đang lưu, giá trị biến Session và cấu trúc 8 bảng.</p>
 
     <div class="grid-playground">
       <div class="card" style="margin-bottom:0;">
@@ -600,10 +929,11 @@ CLOSE cur;</pre>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
           <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="in_out">1. IN / OUT / INOUT</button>
           <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="if_case">2. IF &amp; CASE</button>
-          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="loops">3. LOOP / WHILE / REPEAT</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="loops">3. LOOP / WHILE / ITERATE</button>
           <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="cursor">4. Cursor + Handler</button>
           <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="prepared">5. Prepared Statement</button>
           <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="func">6. Stored Function</button>
+          <button type="button" class="btn btn-secondary btn-sm pg-preset" data-preset="metadata">7. Metadata &amp; SHOW CREATE</button>
         </div>
 
         <textarea id="playgroundSql" class="code-editor" spellcheck="false" aria-label="SQL Playground Editor">DROP PROCEDURE IF EXISTS sp_lab_list_customers_by_country;
@@ -623,7 +953,9 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
           <button type="button" id="btnPlaygroundRun" class="btn btn-primary">▶ Chạy SQL (Ctrl+Enter)</button>
+          <button type="button" id="btnPlaygroundClear" class="btn btn-secondary">🧹 Xóa Editor</button>
           <button type="button" id="btnPlaygroundReset" class="btn btn-danger">↺ Reset Routines &amp; CSDL</button>
+          <span style="font-size:12px;color:var(--muted);">Hỗ trợ <code>;</code>, <code>DELIMITER $$</code> và <code>\G</code></span>
         </div>
 
         <div style="margin-top:12px;">
@@ -653,16 +985,31 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     </div>
   </section>
 
-  <!-- SECTION 4: 15 SELF-GRADING TASKS -->
+  <!-- SECTION 4: 20 SELF-GRADING TASKS -->
   <section id="practice">
-    <h2>4. Hệ thống 15 Bài tập Stored Procedure &amp; Function Tự chấm (60 điểm)</h2>
-    <p class="section-desc">Mỗi bài chạy trong <strong>sandbox độc lập</strong> trên <code>classicmodels</code>. Hỗ trợ đầy đủ <code>DELIMITER $$</code>, <code>BEGIN ... END</code>, <code>DECLARE</code>, vòng lặp, Cursor, Prepared Statement và Stored Function.</p>
+    <h2>4. Hệ thống 20 Bài tập Stored Procedure &amp; Function Tự chấm (60 điểm)</h2>
+    <p class="section-desc">Mỗi bài chạy trong <strong>sandbox độc lập</strong> trên <code>classicmodels</code>. Hỗ trợ đầy đủ <code>DELIMITER $$</code>, <code>BEGIN ... END</code>, <code>DECLARE</code>, vòng lặp, Cursor, Prepared Statement và Stored Function. Bản nháp được lưu tự động theo từng bài.</p>
 
-    <div class="grid-playground" style="grid-template-columns: minmax(270px, 0.85fr) minmax(0, 1.5fr);">
+    <div class="practice-summary-bar">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <strong style="font-size:15px;">Tiến độ thực hành SQL:</strong>
+        <span class="badge badge-blue" id="taskTotalBadge">0 / 60đ</span>
+        <span class="badge badge-green" id="taskSolvedCountBadge">0 / 20 bài đạt</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" id="btnNextUnsolved" class="btn btn-primary btn-sm">⏭ Chuyển tới bài chưa xong</button>
+      </div>
+    </div>
+
+    <div class="grid-practice">
       <div class="card" style="margin-bottom:0;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong style="font-size:14.5px;">Danh sách bài tập</strong>
-          <span class="badge badge-blue" id="taskTotalBadge">0 / 60đ</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:14.5px;">Danh sách 20 bài tập</strong>
+        </div>
+        <div class="filter-row">
+          <button type="button" class="filter-pill active" data-task-filter="all">Tất cả (20)</button>
+          <button type="button" class="filter-pill" data-task-filter="todo">Chưa đạt</button>
+          <button type="button" class="filter-pill" data-task-filter="done">Đã đạt</button>
         </div>
         <div class="task-sidebar-list" id="taskSidebarList"></div>
       </div>
@@ -673,28 +1020,41 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
           <div style="display:flex;gap:6px;align-items:center;">
             <button type="button" id="prevTaskBtn" class="btn btn-secondary btn-sm">← Trước</button>
             <button type="button" id="nextTaskBtn" class="btn btn-secondary btn-sm">Sau →</button>
-            <span id="taskScoreBadge" class="badge badge-blue">0 / 4đ</span>
+            <span id="taskScoreBadge" class="badge badge-blue">0 / 3đ</span>
           </div>
         </div>
 
-        <div style="margin-bottom:6px;"><span class="badge badge-purple" id="taskGroupBadge">Nhóm 1</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <span class="badge badge-purple" id="taskGroupBadge">Nhóm 1</span>
+          <span style="font-size:12px;color:var(--muted);" id="taskPreloadInfo"></span>
+        </div>
         <h3 id="taskTitle" style="margin:4px 0 8px;">Bài 1</h3>
         <div id="taskDesc" class="callout callout-info" style="margin:0 0 12px;"></div>
+
+        <details class="schema-drawer">
+          <summary>📋 Xem nhanh cấu trúc 8 bảng <code>classicmodels</code> (PK &amp; tên cột)</summary>
+          <div class="schema-chips-grid" id="practiceSchemaGrid"></div>
+        </details>
 
         <textarea id="taskSqlInput" class="code-editor" spellcheck="false" aria-label="Khung viết SQL bài tập"></textarea>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
           <button type="button" id="runTaskBtn" class="btn btn-secondary">▶ Chạy thử</button>
           <button type="button" id="checkTaskBtn" class="btn btn-success">✔ Chấm bài (Ctrl+Enter)</button>
-          <button type="button" id="hintTaskBtn" class="btn btn-amber">💡 Gợi ý &amp; Đáp án mẫu</button>
+          <button type="button" id="hintTaskBtn" class="btn btn-amber">💡 Gợi ý</button>
+          <button type="button" id="solTaskBtn" class="btn btn-purple">🔑 Đáp án mẫu</button>
           <button type="button" id="resetTaskBtn" class="btn btn-secondary btn-sm">↺ Xóa nháp</button>
         </div>
 
         <div id="taskHintBox" class="callout callout-warn" style="display:none;"></div>
+        <div id="taskSolutionBox" class="callout callout-info" style="display:none;"></div>
         <div id="taskFeedback" class="task-status info" style="display:none;"></div>
 
         <div style="margin-top:12px;">
-          <strong style="font-size:13px;">Kết quả chạy thử / chấm bài trong Sandbox:</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:13px;">Kết quả thực thi trong Sandbox:</strong>
+            <span id="sandboxRoutinesSummary" style="font-size:12px;color:var(--muted);overflow-wrap:anywhere;max-width:100%;"></span>
+          </div>
           <div id="taskOutputBox" class="output-box" style="margin-top:6px;">
             Viết câu lệnh SQL và nhấn <strong>▶ Chạy thử</strong> hoặc <strong>✔ Chấm bài</strong>.
           </div>
@@ -707,7 +1067,8 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
   <section id="quizzes">
     <h2>5. Trắc nghiệm Lý thuyết Stored Procedure &amp; Function (10 Câu — 40 điểm)</h2>
     <p class="section-desc">Chọn đáp án đúng nhất cho từng câu hỏi (4 điểm/câu) và xem giải thích ngay lập tức.</p>
-    <div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+      <span style="font-size:13px;color:var(--muted);" id="quizAnsweredSummary">Đã trả lời: 0 / 10 câu</span>
       <span class="badge badge-purple" id="quizTotalBadge">Trắc nghiệm: 0 / 40đ</span>
     </div>
     <div id="quizContainer"></div>
@@ -721,8 +1082,8 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         Nhập thông tin sinh viên để lưu tiến độ tự động, xuất CSV bảng điểm hoặc tải chứng nhận PNG độ phân giải 2x.
       </p>
       <div class="student-bar">
-        <input type="text" id="studentName" class="student-input" placeholder="Họ và tên sinh viên" style="min-width:250px;">
-        <input type="text" id="studentId" class="student-input" placeholder="MSSV" style="min-width:170px;">
+        <input type="text" id="studentName" class="student-input" placeholder="Họ và tên sinh viên (VD: Nguyễn Văn A)" style="flex:1 1 230px;">
+        <input type="text" id="studentId" class="student-input" placeholder="MSSV (VD: B21DCCN001)" style="flex:0 1 180px;">
         <button type="button" id="generateCertBtn" class="btn btn-success">🏅 Tạo &amp; Tải Chứng nhận PNG</button>
         <button type="button" id="exportCsvBtn" class="btn btn-primary">📥 Xuất Bảng điểm CSV</button>
         <button type="button" id="resetAllProgressBtn" class="btn btn-danger">🗑 Xóa tiến độ làm lại</button>
@@ -855,14 +1216,14 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
   `;
 
   const BASE_TABLES = [
-    { name: "customers", cols: ["customerNumber", "customerName", "city", "country", "salesRepEmployeeNumber", "creditLimit"] },
-    { name: "employees", cols: ["employeeNumber", "lastName", "firstName", "email", "officeCode", "jobTitle"] },
-    { name: "offices", cols: ["officeCode", "city", "phone", "country", "territory"] },
-    { name: "orders", cols: ["orderNumber", "orderDate", "shippedDate", "status", "customerNumber"] },
-    { name: "orderdetails", cols: ["orderNumber", "productCode", "quantityOrdered", "priceEach", "orderLineNumber"] },
-    { name: "products", cols: ["productCode", "productName", "productLine", "quantityInStock", "buyPrice", "MSRP"] },
-    { name: "productlines", cols: ["productLine", "textDescription"] },
-    { name: "payments", cols: ["customerNumber", "checkNumber", "paymentDate", "amount"] }
+    { name: "customers", pk: ["customerNumber"], desc: "Khách hàng & hạn mức (12 dòng mẫu)", cols: ["customerNumber", "customerName", "contactLastName", "contactFirstName", "phone", "addressLine1", "city", "state", "postalCode", "country", "salesRepEmployeeNumber", "creditLimit"], required: ["customerNumber", "customerName", "contactLastName", "contactFirstName", "phone", "addressLine1", "city", "country"] },
+    { name: "employees", pk: ["employeeNumber"], desc: "Nhân viên & quản lý (7 dòng mẫu)", cols: ["employeeNumber", "lastName", "firstName", "email", "officeCode", "reportsTo", "jobTitle"], required: ["employeeNumber", "lastName", "firstName", "email", "officeCode", "jobTitle"] },
+    { name: "offices", pk: ["officeCode"], desc: "Văn phòng chi nhánh (7 dòng mẫu)", cols: ["officeCode", "city", "phone", "addressLine1", "country", "territory"], required: ["officeCode", "city", "phone", "addressLine1", "country", "territory"] },
+    { name: "orders", pk: ["orderNumber"], desc: "Đơn đặt hàng (8 dòng mẫu)", cols: ["orderNumber", "orderDate", "requiredDate", "shippedDate", "status", "customerNumber"], required: ["orderNumber", "orderDate", "requiredDate", "status", "customerNumber"] },
+    { name: "orderdetails", pk: ["orderNumber", "productCode"], desc: "Chi tiết đơn hàng (9 dòng mẫu)", cols: ["orderNumber", "productCode", "quantityOrdered", "priceEach", "orderLineNumber"], required: ["orderNumber", "productCode", "quantityOrdered", "priceEach", "orderLineNumber"] },
+    { name: "products", pk: ["productCode"], desc: "Sản phẩm mô hình (10 dòng mẫu)", cols: ["productCode", "productName", "productLine", "productScale", "productVendor", "quantityInStock", "buyPrice", "MSRP"], required: ["productCode", "productName", "productLine", "productScale", "productVendor", "quantityInStock", "buyPrice", "MSRP"] },
+    { name: "productlines", pk: ["productLine"], desc: "Các dòng sản phẩm (5 dòng mẫu)", cols: ["productLine", "textDescription"], required: ["productLine"] },
+    { name: "payments", pk: ["customerNumber", "checkNumber"], desc: "Lịch sử thanh toán (10 dòng mẫu)", cols: ["customerNumber", "checkNumber", "paymentDate", "amount"], required: ["customerNumber", "checkNumber", "paymentDate", "amount"] }
   ];
 
   let SQL_WASM = null;
@@ -909,7 +1270,6 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     let inS = false, inD = false;
 
     while (pos < clean.length) {
-      // Check DELIMITER directive at line start when buffer is empty/whitespace
       if (!inS && !inD && buf.trim() === "") {
         const rest = clean.slice(pos);
         const dm = rest.match(/^[ \t]*DELIMITER\s+(\S+)[ \t]*(?:\r?\n|$)/i);
@@ -934,10 +1294,17 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         pos++;
         continue;
       }
+      if (!inS && !inD && delim === ";" && ch === "\\" && (clean[pos + 1] === "G" || clean[pos + 1] === "g")) {
+        const trimmed = buf.trim();
+        if (trimmed) statements.push({ sql: trimmed, vertical: true });
+        buf = "";
+        pos += 2;
+        continue;
+      }
 
       if (!inS && !inD && clean.startsWith(delim, pos)) {
         const trimmed = buf.trim();
-        if (trimmed) statements.push(trimmed);
+        if (trimmed) statements.push({ sql: trimmed, vertical: false });
         buf = "";
         pos += delim.length;
         continue;
@@ -946,7 +1313,7 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       buf += ch;
       pos++;
     }
-    if (buf.trim()) statements.push(buf.trim());
+    if (buf.trim()) statements.push({ sql: buf.trim(), vertical: false });
     return statements;
   }
 
@@ -972,8 +1339,10 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     let cur = "", depth = 0, inS = false, inD = false;
     for (let i = 0; i < argStr.length; i++) {
       const c = argStr[i];
-      if (c === "'" && !inD) inS = !inS;
-      else if (c === '"' && !inS) inD = !inD;
+      if (c === "'" && !inD) {
+        if (argStr[i + 1] === "'" && inS) { cur += "''"; i++; continue; }
+        inS = !inS;
+      } else if (c === '"' && !inS) inD = !inD;
       else if (!inS && !inD) {
         if (c === "(") depth++;
         else if (c === ")") depth--;
@@ -989,8 +1358,26 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     return args;
   }
 
+  function buildLikeRegex(pattern) {
+    let regexStr = "";
+    for (let i = 0; i < pattern.length; i++) {
+      const ch = pattern[i];
+      if (ch === "\\" && i + 1 < pattern.length) {
+        const next = pattern[i + 1];
+        if (next === "_" || next === "%") {
+          regexStr += next.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          i++;
+          continue;
+        }
+      }
+      if (ch === "%") regexStr += ".*";
+      else if (ch === "_") regexStr += ".";
+      else regexStr += ch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    return new RegExp("^" + regexStr + "$", "i");
+  }
+
   function splitRoutineStatements(body) {
-    // Splits body statements by ';' while respecting BEGIN..END, IF..END IF, CASE..END CASE, LOOP..END LOOP, WHILE..END WHILE, REPEAT..END REPEAT
     const stmts = [];
     let cur = "", inS = false, inD = false;
     for (let i = 0; i < body.length; i++) {
@@ -1019,9 +1406,8 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
   }
 
   function parseBlockTokens(rawBody) {
-    // Strip outer BEGIN ... END if present
     let inner = rawBody.trim();
-    const bm = inner.match(/^BEGIN\b([\s\S]*)\bEND$/i);
+    const bm = inner.match(/^(?:[a-zA-Z_][a-zA-Z0-9_]*\s*:\s*)?BEGIN\b([\s\S]*)\bEND(?:\s+[a-zA-Z_][a-zA-Z0-9_]*)?$/i);
     if (bm) inner = bm[1].trim();
     const flatStmts = splitRoutineStatements(inner);
     return buildAst(flatStmts, 0).nodes;
@@ -1035,7 +1421,6 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         return { nodes, nextIdx: idx };
       }
 
-      // Labeled or unlabeled LOOP / WHILE / REPEAT
       let mLoop = s.match(/^(?:([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*)?LOOP\b([\s\S]*)$/i);
       if (mLoop) {
         const label = mLoop[1] || null;
@@ -1066,9 +1451,9 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         const label = mRepeat[1] || null;
         const firstInner = mRepeat[2].trim();
         const subStmts = firstInner ? [firstInner, ...stmts.slice(idx + 1)] : stmts.slice(idx + 1);
-        const bodyRes = buildAst(subStmts, 0, /\bUNTIL\s+[\s\S]+?\s+END\s+REPEAT$/i);
+        const bodyRes = buildAst(subStmts, 0, /\bUNTIL\s+[\s\S]+?\s+END\s+REPEAT(?:\s+[a-zA-Z_][a-zA-Z0-9_]*)?$/i);
         const endStmt = subStmts[bodyRes.nextIdx];
-        const um = endStmt.match(/\bUNTIL\s+([\s\S]+?)\s+END\s+REPEAT$/i);
+        const um = endStmt.match(/\bUNTIL\s+([\s\S]+?)\s+END\s+REPEAT(?:\s+[a-zA-Z_][a-zA-Z0-9_]*)?$/i);
         const untilCond = um ? um[1].trim() : "1=1";
         const consumed = bodyRes.nextIdx + 1 - (firstInner ? 1 : 0);
         idx = idx + 1 + consumed;
@@ -1076,7 +1461,6 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         continue;
       }
 
-      // IF ... THEN ... [ELSEIF ... THEN ...] [ELSE ...] END IF
       let mIf = s.match(/^IF\s+([\s\S]+?)\s+THEN\b([\s\S]*)$/i);
       if (mIf) {
         const branches = [];
@@ -1086,7 +1470,7 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
 
         const collectBranch = (firstStmt) => {
           const arr = firstStmt ? [firstStmt] : [];
-          let nestedIf = 0;
+          let nestedIf = (firstStmt && /^IF\s+[\s\S]+?\s+THEN\b/i.test(firstStmt)) ? 1 : 0;
           while (scanIdx < stmts.length) {
             const nxt = stmts[scanIdx].trim();
             if (/^IF\s+[\s\S]+?\s+THEN\b/i.test(nxt)) nestedIf++;
@@ -1127,7 +1511,6 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         continue;
       }
 
-      // CASE [expr] WHEN ... THEN ... [ELSE ...] END CASE
       let mCase = s.match(/^CASE\b([\s\S]*?)\s+WHEN\s+([\s\S]+?)\s+THEN\b([\s\S]*)$/i);
       if (mCase) {
         const switchExpr = mCase[1].trim() || null;
@@ -1137,9 +1520,12 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
 
         const collectCaseBranch = (firstStmt) => {
           const arr = firstStmt ? [firstStmt] : [];
+          let nestedCase = (firstStmt && /^CASE\b[\s\S]*?\s+WHEN\b/i.test(firstStmt)) ? 1 : 0;
           while (scanIdx < stmts.length) {
             const nxt = stmts[scanIdx].trim();
-            if (/^WHEN\b/i.test(nxt) || /^ELSE\b/i.test(nxt) || /^END\s+CASE$/i.test(nxt)) break;
+            if (/^CASE\b[\s\S]*?\s+WHEN\b/i.test(nxt)) nestedCase++;
+            if (nestedCase === 0 && (/^WHEN\b/i.test(nxt) || /^ELSE\b/i.test(nxt) || /^END\s+CASE$/i.test(nxt))) break;
+            if (/^END\s+CASE$/i.test(nxt) && nestedCase > 0) nestedCase--;
             arr.push(nxt);
             scanIdx++;
           }
@@ -1169,11 +1555,16 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
 
   class RoutineLabSession {
     constructor() {
-      this.routines = {}; // name -> { name, type: 'PROCEDURE'|'FUNCTION', params, returns, characteristic, rawSql, bodyText, created }
-      this.sessionVars = {}; // '@name' -> value
-      this.prepared = {}; // name -> sql string
+      this.routines = {};
+      this.sessionVars = {};
+      this.prepared = {};
       this.db = null;
       this.reset();
+    }
+
+    getRoutine(name) {
+      if (!name) return null;
+      return this.routines[String(name).toLowerCase()] || null;
     }
 
     reset() {
@@ -1200,6 +1591,7 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       this.db.create_function("YEAR", d => (d ? parseInt(String(d).slice(0, 4), 10) : null));
       this.db.create_function("MONTH", d => (d ? parseInt(String(d).slice(5, 7), 10) : null));
       this.db.create_function("IF", (cond, tVal, fVal) => (cond ? tVal : fVal));
+      this.db.create_function("MOD", (a, b) => (a === null || b === null || b === 0 ? null : a % b));
     }
 
     attachInfoSchema() {
@@ -1247,12 +1639,16 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       if (!this.db) return;
       const self = this;
       const invoke = (...args) => {
+        const activeMeta = self.getRoutine(fnMeta.name);
+        if (!activeMeta || activeMeta.type !== "FUNCTION") {
+          throw new Error(`ERROR 1305 (42000): FUNCTION classicmodels.${fnMeta.name} does not exist`);
+        }
         const localVars = {};
-        fnMeta.params.forEach((p, idx) => {
-          localVars[p.name] = args[idx] !== undefined ? args[idx] : null;
+        activeMeta.params.forEach((p, idx) => {
+          localVars[p.name.toLowerCase()] = args[idx] !== undefined ? args[idx] : null;
         });
         const outResults = [];
-        const ret = self.execAst(fnMeta.ast, localVars, outResults, { allowReturn: true });
+        const ret = self.execAst(activeMeta.ast, localVars, outResults, { allowReturn: true });
         return ret && ret.signal === "RETURN" ? ret.value : null;
       };
       const wrappers = [
@@ -1267,7 +1663,6 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     }
 
     substituteVars(sqlExpr, localVars) {
-      // Replace @sessionVars and local variable identifiers outside string literals
       let out = "";
       let inS = false, inD = false;
       const s = String(sqlExpr);
@@ -1302,10 +1697,10 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
             const m = s.slice(i).match(/^[a-zA-Z_][a-zA-Z0-9_]*/);
             if (m) {
               const ident = m[0];
+              const identKey = ident.toLowerCase();
               const nextChar = s[i + ident.length];
-              // Avoid replacing function names followed by '(' or column aliases after AS
-              if (nextChar !== "(" && Object.prototype.hasOwnProperty.call(localVars, ident)) {
-                out += this.toSqlLiteral(localVars[ident]);
+              if (nextChar !== "(" && Object.prototype.hasOwnProperty.call(localVars, identKey)) {
+                out += this.toSqlLiteral(localVars[identKey]);
                 i += ident.length;
                 continue;
               }
@@ -1326,7 +1721,6 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     }
 
     mysqlFloatDiv(sql) {
-      // MySQL '/' always performs decimal/float division, whereas SQLite does integer division on int/int.
       let out = "", inS = false, inD = false;
       const s = String(sql);
       for (let i = 0; i < s.length; i++) {
@@ -1362,37 +1756,32 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       for (const node of nodes) {
         if (node.type === "STMT") {
           const st = node.text.trim();
-          const up = st.toUpperCase();
 
-          // DECLARE CONTINUE HANDLER FOR NOT FOUND ...
           const hm = st.match(/^DECLARE\s+CONTINUE\s+HANDLER\s+FOR\s+NOT\s+FOUND\s+([\s\S]+)$/i);
           if (hm) {
             handlers.NOT_FOUND = hm[1].trim();
             continue;
           }
 
-          // DECLARE cur CURSOR FOR SELECT ...
           const cm = st.match(/^DECLARE\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+CURSOR\s+FOR\s+([\s\S]+)$/i);
           if (cm) {
-            cursors[cm[1]] = { query: cm[2].trim(), rows: [], ptr: 0, open: false };
+            cursors[cm[1].toLowerCase()] = { query: cm[2].trim(), rows: [], ptr: 0, open: false };
             continue;
           }
 
-          // DECLARE v1, v2 TYPE [DEFAULT expr]
-          const dm = st.match(/^DECLARE\s+([a-zA-Z_][a-zA-Z0-9_,\s]*)\s+(?:INT|INTEGER|BIGINT|DECIMAL\([^)]+\)|NUMERIC\([^)]+\)|VARCHAR\([^)]+\)|CHAR\([^)]+\)|TEXT|DOUBLE|FLOAT|BOOLEAN|DATE|DATETIME)(?:\s+DEFAULT\s+([\s\S]+))?$/i);
+          const dm = st.match(/^DECLARE\s+([a-zA-Z_][a-zA-Z0-9_,\s]*)\s+(?:TINYINT|SMALLINT|MEDIUMINT|INT|INTEGER|BIGINT|DECIMAL(?:\([^)]+\))?|DEC(?:\([^)]+\))?|NUMERIC(?:\([^)]+\))?|VARCHAR(?:\([^)]+\))?|CHAR(?:\([^)]+\))?|TINYTEXT|MEDIUMTEXT|LONGTEXT|TEXT|DOUBLE(?:\([^)]+\))?|FLOAT(?:\([^)]+\))?|REAL|BIT(?:\([^)]+\))?|ENUM\([^)]+\)|BOOLEAN|BOOL|DATE|DATETIME|TIMESTAMP)(?:\s+UNSIGNED)?(?:\s+DEFAULT\s+([\s\S]+))?$/i);
           if (dm) {
             const defVal = dm[2] !== undefined ? this.evalExpr(dm[2], localVars) : null;
             dm[1].split(",").forEach(n => {
-              const name = n.trim();
+              const name = n.trim().toLowerCase();
               if (name) localVars[name] = defVal;
             });
             continue;
           }
 
-          // OPEN cur
           const om = st.match(/^OPEN\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i);
           if (om) {
-            const cur = cursors[om[1]];
+            const cur = cursors[om[1].toLowerCase()];
             if (!cur) throw new Error(`Cursor '${om[1]}' chưa được khai báo.`);
             const q = this.substituteVars(cur.query, localVars);
             const r = this.db.exec(q);
@@ -1402,17 +1791,16 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
             continue;
           }
 
-          // FETCH cur INTO v1, v2...
           const fm = st.match(/^FETCH\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+INTO\s+([\s\S]+)$/i);
           if (fm) {
-            const cur = cursors[fm[1]];
+            const cur = cursors[fm[1].toLowerCase()];
             if (!cur || !cur.open) throw new Error(`Cursor '${fm[1]}' chưa OPEN.`);
             const targets = fm[2].split(",").map(x => x.trim());
             if (cur.ptr < cur.rows.length) {
               const row = cur.rows[cur.ptr++];
               targets.forEach((t, idx) => {
                 if (t.startsWith("@")) this.sessionVars[t.toLowerCase()] = row[idx];
-                else localVars[t] = row[idx];
+                else localVars[t.toLowerCase()] = row[idx];
               });
             } else {
               if (handlers.NOT_FOUND) {
@@ -1424,62 +1812,65 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
             continue;
           }
 
-          // CLOSE cur
           const clm = st.match(/^CLOSE\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i);
           if (clm) {
-            if (cursors[clm[1]]) cursors[clm[1]].open = false;
+            if (cursors[clm[1].toLowerCase()]) cursors[clm[1].toLowerCase()].open = false;
             continue;
           }
 
-          // LEAVE label
           const lm = st.match(/^LEAVE\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i);
           if (lm) return { signal: "LEAVE", label: lm[1] };
 
-          // ITERATE label
           const itm = st.match(/^ITERATE\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i);
           if (itm) return { signal: "ITERATE", label: itm[1] };
 
-          // RETURN expr
           const rm = st.match(/^RETURN\s+([\s\S]+)$/i);
           if (rm) {
             const val = this.evalExpr(rm[1], localVars);
             return { signal: "RETURN", value: val };
           }
 
-          // SET var = expr
-          const sm = st.match(/^SET\s+(@?[a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*([\s\S]+)$/i);
+          const sm = st.match(/^SET\s+([\s\S]+)$/i);
           if (sm) {
-            const target = sm[1];
-            const val = this.evalExpr(sm[2], localVars);
-            if (target.startsWith("@")) this.sessionVars[target.toLowerCase()] = val;
-            else localVars[target] = val;
-            continue;
+            const assigns = splitTopLevelArgs(sm[1]);
+            if (assigns.length > 0 && assigns.every(a => /^@?[a-zA-Z_][a-zA-Z0-9_]*\s*=\s*[\s\S]+$/.test(a))) {
+              assigns.forEach(a => {
+                const am = a.match(/^(@?[a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*([\s\S]+)$/);
+                const target = am[1];
+                const val = this.evalExpr(am[2], localVars);
+                if (target.startsWith("@")) this.sessionVars[target.toLowerCase()] = val;
+                else localVars[target.toLowerCase()] = val;
+              });
+              continue;
+            }
           }
 
-          // SELECT ... INTO vars FROM ...
-          const sim = st.match(/^SELECT\s+([\s\S]+?)\s+INTO\s+([\s\S]+?)\s+(FROM\s+[\s\S]+)$/i);
+          const sim = st.match(/^SELECT\s+([\s\S]+?)\s+INTO\s+([@a-zA-Z_][@a-zA-Z0-9_,\s]*?)(?:\s+(FROM\s+[\s\S]+))?$/i);
           if (sim) {
             const colsExpr = sim[1].trim();
             const intoTargets = sim[2].split(",").map(x => x.trim());
-            const rest = this.substituteVars(sim[3], localVars);
-            const q = `SELECT ${this.substituteVars(colsExpr, localVars)} ${rest}`;
+            const rest = sim[3] ? this.substituteVars(sim[3], localVars) : "";
+            const q = `SELECT ${this.substituteVars(colsExpr, localVars)}${rest ? " " + rest : ""}`;
             const r = this.db.exec(q);
             if (r.length > 0 && r[0].values.length > 0) {
               const row = r[0].values[0];
               intoTargets.forEach((t, idx) => {
                 if (t.startsWith("@")) this.sessionVars[t.toLowerCase()] = row[idx];
-                else localVars[t] = row[idx];
+                else localVars[t.toLowerCase()] = row[idx];
               });
             } else {
-              intoTargets.forEach(t => {
-                if (t.startsWith("@")) this.sessionVars[t.toLowerCase()] = null;
-                else localVars[t] = null;
-              });
+              if (handlers.NOT_FOUND) {
+                this.execAst([{ type: "STMT", text: handlers.NOT_FOUND }], localVars, results, { cursors, handlers });
+              } else {
+                intoTargets.forEach(t => {
+                  if (t.startsWith("@")) this.sessionVars[t.toLowerCase()] = null;
+                  else localVars[t.toLowerCase()] = null;
+                });
+              }
             }
             continue;
           }
 
-          // Execute Prepared Statement or top-level SQL statement inside routine
           this.executeSingleSql(this.substituteVars(st, localVars), results, { localVars });
         } else if (node.type === "IF") {
           let executed = false;
@@ -1506,17 +1897,21 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
               break;
             }
           }
-          if (!matched && node.elseBody.length > 0) {
-            const sig = this.execAst(node.elseBody, localVars, results, { ...opts, cursors, handlers });
-            if (sig) return sig;
+          if (!matched) {
+            if (node.elseBody.length > 0) {
+              const sig = this.execAst(node.elseBody, localVars, results, { ...opts, cursors, handlers });
+              if (sig) return sig;
+            } else {
+              throw new Error("ERROR 1339 (20000): Case not found for CASE statement");
+            }
           }
         } else if (node.type === "LOOP") {
           let guard = 0;
           while (guard++ < 500) {
             const sig = this.execAst(node.body, localVars, results, { ...opts, cursors, handlers });
             if (sig) {
-              if (sig.signal === "LEAVE" && (!node.label || sig.label === node.label)) break;
-              if (sig.signal === "ITERATE" && (!node.label || sig.label === node.label)) continue;
+              if (sig.signal === "LEAVE" && (!node.label || sig.label.toLowerCase() === node.label.toLowerCase())) break;
+              if (sig.signal === "ITERATE" && (!node.label || sig.label.toLowerCase() === node.label.toLowerCase())) continue;
               return sig;
             }
           }
@@ -1525,8 +1920,8 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
           while (guard++ < 500 && this.evalCond(node.cond, localVars)) {
             const sig = this.execAst(node.body, localVars, results, { ...opts, cursors, handlers });
             if (sig) {
-              if (sig.signal === "LEAVE" && (!node.label || sig.label === node.label)) break;
-              if (sig.signal === "ITERATE" && (!node.label || sig.label === node.label)) continue;
+              if (sig.signal === "LEAVE" && (!node.label || sig.label.toLowerCase() === node.label.toLowerCase())) break;
+              if (sig.signal === "ITERATE" && (!node.label || sig.label.toLowerCase() === node.label.toLowerCase())) continue;
               return sig;
             }
           }
@@ -1535,8 +1930,8 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
           do {
             const sig = this.execAst(node.body, localVars, results, { ...opts, cursors, handlers });
             if (sig) {
-              if (sig.signal === "LEAVE" && (!node.label || sig.label === node.label)) break;
-              if (sig.signal === "ITERATE" && (!node.label || sig.label === node.label)) continue;
+              if (sig.signal === "LEAVE" && (!node.label || sig.label.toLowerCase() === node.label.toLowerCase())) break;
+              if (sig.signal === "ITERATE" && (!node.label || sig.label.toLowerCase() === node.label.toLowerCase())) continue;
               return sig;
             }
           } while (guard++ < 500 && !this.evalCond(node.untilCond, localVars));
@@ -1550,8 +1945,8 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       const stmts = parseDelimiterScript(rawSql);
       if (stmts.length === 0) throw new Error("EMPTY_SQL");
       const results = [];
-      for (const s of stmts) {
-        this.executeSingleSql(s, results);
+      for (const item of stmts) {
+        this.executeSingleSql(item.sql, results, { vertical: item.vertical });
       }
       this.syncInfoSchema();
       return results;
@@ -1559,8 +1954,8 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
 
     executeSingleSql(stmt, results, ctx = {}) {
       const norm = stmt.replace(/\s+/g, " ").trim();
+      const vertical = Boolean(ctx.vertical);
 
-      // USE
       let m = norm.match(/^USE\s+`?([a-zA-Z0-9_]+)`?$/i);
       if (m) {
         if (m[1].toLowerCase() !== "classicmodels") throw new Error(`Unknown database '${m[1]}'`);
@@ -1568,27 +1963,26 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         return;
       }
 
-      // DROP PROCEDURE / FUNCTION
       m = norm.match(/^DROP\s+(PROCEDURE|FUNCTION)(?:\s+(IF\s+EXISTS))?\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?$/i);
       if (m) {
         const kind = m[1].toUpperCase();
         const ifExists = Boolean(m[2]);
         const name = m[3];
-        if (!this.routines[name] || this.routines[name].type !== kind) {
+        const existing = this.getRoutine(name);
+        if (!existing || existing.type !== kind) {
           if (!ifExists) throw new Error(`ERROR 1305 (42000): ${kind} classicmodels.${name} does not exist`);
           results.push({ type: "warn", stmt, text: `Note: ${kind} '${name}' không tồn tại (bỏ qua do IF EXISTS).` });
         } else {
-          delete this.routines[name];
-          results.push({ type: "ok", stmt, text: `Query OK: ${kind} '${name}' dropped.` });
+          delete this.routines[name.toLowerCase()];
+          results.push({ type: "ok", stmt, text: `Query OK: ${kind} '${existing.name}' dropped.` });
         }
         return;
       }
 
-      // CREATE PROCEDURE (balanced parentheses for VARCHAR(20), DECIMAL(10,2), etc.)
-      const cpHead = stmt.match(/^CREATE\s+PROCEDURE\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?\s*\(/i);
+      const cpHead = stmt.match(/^CREATE(?:\s+DEFINER\s*=\s*\S+)?\s+PROCEDURE\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?\s*\(/i);
       if (cpHead) {
         const name = cpHead[1];
-        if (this.routines[name]) throw new Error(`ERROR 1304 (42000): PROCEDURE ${name} already exists`);
+        if (this.getRoutine(name)) throw new Error(`ERROR 1304 (42000): PROCEDURE ${name} already exists`);
         const parens = extractBalancedParens(stmt, cpHead[0].length - 1);
         if (!parens) throw new Error("Lỗi cú pháp danh sách tham số CREATE PROCEDURE.");
         const rawParams = parens.inside.trim();
@@ -1597,22 +1991,30 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
           return pm ? { mode: (pm[1] || "IN").toUpperCase(), name: pm[2], type: pm[3].trim() } : { mode: "IN", name: p, type: "TEXT" };
         }) : [];
         let afterParams = stmt.slice(parens.endIdx + 1).trim();
-        afterParams = afterParams.replace(/^COMMENT\s+'[^']*'\s*/i, "").trim();
+        let comment = "";
+        const charParts = [];
+        while (afterParams) {
+          const cm = afterParams.match(/^COMMENT\s+'([^']*)'\s*/i);
+          if (cm) { comment = cm[1]; afterParams = afterParams.slice(cm[0].length).trim(); continue; }
+          const chm = afterParams.match(/^(DETERMINISTIC|NOT\s+DETERMINISTIC|NO\s+SQL|READS\s+SQL\s+DATA|MODIFIES\s+SQL\s+DATA|CONTAINS\s+SQL|SQL\s+SECURITY\s+(?:DEFINER|INVOKER)|LANGUAGE\s+SQL)\s*/i);
+          if (chm) { charParts.push(chm[1].replace(/\s+/g, " ").toUpperCase()); afterParams = afterParams.slice(chm[0].length).trim(); continue; }
+          break;
+        }
+        const characteristic = charParts.length > 0 ? charParts.join(" ") : "CONTAINS SQL";
         const bodyText = afterParams;
         const ast = parseBlockTokens(bodyText);
-        this.routines[name] = {
-          name, type: "PROCEDURE", params, returns: null, characteristic: "CONTAINS SQL",
+        this.routines[name.toLowerCase()] = {
+          name, type: "PROCEDURE", params, returns: null, characteristic, comment,
           rawSql: stmt, bodyText, ast, created: new Date().toISOString().replace("T", " ").slice(0, 19)
         };
         results.push({ type: "ok", stmt: `CREATE PROCEDURE ${name}(...)`, text: `Query OK: Procedure '${name}' created (${params.length} tham số).` });
         return;
       }
 
-      // CREATE FUNCTION (balanced parentheses for DECIMAL(10,2), etc.)
-      const cfHead = stmt.match(/^CREATE\s+FUNCTION\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?\s*\(/i);
+      const cfHead = stmt.match(/^CREATE(?:\s+DEFINER\s*=\s*\S+)?\s+FUNCTION\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?\s*\(/i);
       if (cfHead) {
         const name = cfHead[1];
-        if (this.routines[name]) throw new Error(`ERROR 1304 (42000): FUNCTION ${name} already exists`);
+        if (this.getRoutine(name)) throw new Error(`ERROR 1304 (42000): FUNCTION ${name} already exists`);
         const parens = extractBalancedParens(stmt, cfHead[0].length - 1);
         if (!parens) throw new Error("Lỗi cú pháp danh sách tham số CREATE FUNCTION.");
         const rawParams = parens.inside.trim();
@@ -1621,36 +2023,44 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
           return pm ? { mode: "IN", name: pm[1], type: pm[2].trim() } : { mode: "IN", name: p, type: "TEXT" };
         }) : [];
         const afterParams = stmt.slice(parens.endIdx + 1).trim();
-        const retM = afterParams.match(/^RETURNS\s+([a-zA-Z0-9_]+(?:\s*\([^)]+\))?)\s+((?:DETERMINISTIC|NOT\s+DETERMINISTIC|NO\s+SQL|READS\s+SQL\s+DATA|MODIFIES\s+SQL\s+DATA|CONTAINS\s+SQL|\s)+)(BEGIN[\s\S]+|RETURN[\s\S]+)$/i);
+        const retM = afterParams.match(/^RETURNS\s+([a-zA-Z0-9_]+(?:\s*\([^)]+\))?)\s+((?:DETERMINISTIC|NOT\s+DETERMINISTIC|NO\s+SQL|READS\s+SQL\s+DATA|MODIFIES\s+SQL\s+DATA|CONTAINS\s+SQL|SQL\s+SECURITY\s+(?:DEFINER|INVOKER)|\s)+)(?:COMMENT\s+'([^']*)'\s*)?(BEGIN[\s\S]+|RETURN[\s\S]+)$/i);
         if (!retM) throw new Error("Lỗi cú pháp RETURNS / Characteristics trong CREATE FUNCTION.");
         const returns = retM[1].trim();
         const characteristic = retM[2].replace(/\s+/g, " ").trim().toUpperCase();
-        const bodyText = retM[3].trim();
+        const comment = retM[3] || "";
+        const bodyText = retM[4].trim();
         const ast = parseBlockTokens(bodyText);
         const fnMeta = {
-          name, type: "FUNCTION", params, returns, characteristic,
+          name, type: "FUNCTION", params, returns, characteristic, comment,
           rawSql: stmt, bodyText, ast, created: new Date().toISOString().replace("T", " ").slice(0, 19)
         };
-        this.routines[name] = fnMeta;
+        this.routines[name.toLowerCase()] = fnMeta;
         this.registerSqlFunction(fnMeta);
         results.push({ type: "ok", stmt: `CREATE FUNCTION ${name}(...) RETURNS ${returns}`, text: `Query OK: Function '${name}' created (${characteristic}).` });
         return;
       }
 
-      // ALTER PROCEDURE / FUNCTION comment
-      m = norm.match(/^ALTER\s+(PROCEDURE|FUNCTION)\s+`?([a-zA-Z0-9_]+)`?\s+COMMENT\s+'([^']*)'$/i);
+      m = norm.match(/^ALTER\s+(PROCEDURE|FUNCTION)\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?\s+([\s\S]+)$/i);
       if (m) {
-        if (!this.routines[m[2]]) throw new Error(`Routine '${m[2]}' does not exist`);
-        this.routines[m[2]].comment = m[3];
-        results.push({ type: "ok", stmt, text: `Query OK: ${m[1].toUpperCase()} '${m[2]}' comment updated.` });
+        const kind = m[1].toUpperCase();
+        const r = this.getRoutine(m[2]);
+        if (!r || r.type !== kind) throw new Error(`ERROR 1305 (42000): ${kind} classicmodels.${m[2]} does not exist`);
+        const optsText = m[3].trim();
+        const cm = optsText.match(/COMMENT\s+'([^']*)'/i);
+        if (cm) r.comment = cm[1];
+        const chm = optsText.match(/\b(NO\s+SQL|READS\s+SQL\s+DATA|MODIFIES\s+SQL\s+DATA|CONTAINS\s+SQL)\b/i);
+        if (chm) {
+          const isDet = r.characteristic.includes("DETERMINISTIC") && !r.characteristic.includes("NOT DETERMINISTIC") ? "DETERMINISTIC " : "";
+          r.characteristic = (isDet + chm[1].replace(/\s+/g, " ").toUpperCase()).trim();
+        }
+        results.push({ type: "ok", stmt, text: `Query OK: ${kind} '${r.name}' characteristics updated (lưu ý ALTER không sửa thân code).` });
         return;
       }
 
-      // CALL procedure(...)
       m = norm.match(/^CALL\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?\s*\(([\s\S]*)\)$/i);
       if (m) {
         const name = m[1];
-        const proc = this.routines[name];
+        const proc = this.getRoutine(name);
         if (!proc || proc.type !== "PROCEDURE") {
           throw new Error(`ERROR 1305 (42000): PROCEDURE classicmodels.${name} does not exist`);
         }
@@ -1662,49 +2072,70 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         const outBindings = [];
         proc.params.forEach((p, idx) => {
           const arg = args[idx];
+          const pKey = p.name.toLowerCase();
           if (p.mode === "OUT") {
-            if (!arg.startsWith("@")) throw new Error(`Tham số OUT '${p.name}' phải truyền biến phiên dạng @var.`);
-            localVars[p.name] = null;
-            outBindings.push({ paramName: p.name, sessionKey: arg.toLowerCase() });
+            if (arg.startsWith("@")) {
+              localVars[pKey] = null;
+              outBindings.push({ paramKey: pKey, sessionKey: arg.toLowerCase() });
+            } else if (ctx.localVars && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(arg)) {
+              localVars[pKey] = null;
+              outBindings.push({ paramKey: pKey, localKey: arg.toLowerCase() });
+            } else {
+              throw new Error(`Tham số OUT '${p.name}' phải truyền biến phiên dạng @var (hoặc biến cục bộ trong procedure).`);
+            }
           } else if (p.mode === "INOUT") {
-            if (!arg.startsWith("@")) throw new Error(`Tham số INOUT '${p.name}' phải truyền biến phiên dạng @var.`);
-            localVars[p.name] = this.sessionVars[arg.toLowerCase()] !== undefined ? this.sessionVars[arg.toLowerCase()] : null;
-            outBindings.push({ paramName: p.name, sessionKey: arg.toLowerCase() });
+            if (arg.startsWith("@")) {
+              localVars[pKey] = this.sessionVars[arg.toLowerCase()] !== undefined ? this.sessionVars[arg.toLowerCase()] : null;
+              outBindings.push({ paramKey: pKey, sessionKey: arg.toLowerCase() });
+            } else if (ctx.localVars && /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(arg)) {
+              localVars[pKey] = ctx.localVars[arg.toLowerCase()] !== undefined ? ctx.localVars[arg.toLowerCase()] : null;
+              outBindings.push({ paramKey: pKey, localKey: arg.toLowerCase() });
+            } else {
+              throw new Error(`Tham số INOUT '${p.name}' phải truyền biến phiên dạng @var (hoặc biến cục bộ trong procedure).`);
+            }
           } else {
-            localVars[p.name] = this.evalExpr(arg, ctx.localVars || {});
+            localVars[pKey] = this.evalExpr(arg, ctx.localVars || {});
           }
         });
 
         this.execAst(proc.ast, localVars, results, {});
-        outBindings.forEach(b => { this.sessionVars[b.sessionKey] = localVars[b.paramName]; });
+        outBindings.forEach(b => {
+          if (b.sessionKey) this.sessionVars[b.sessionKey] = localVars[b.paramKey];
+          else if (b.localKey && ctx.localVars) ctx.localVars[b.localKey] = localVars[b.paramKey];
+        });
         if (!results.some(r => r.stmt === stmt)) {
-          results.push({ type: "ok", stmt, text: `CALL ${name} hoàn tất.` });
+          results.push({ type: "ok", stmt, text: `CALL ${proc.name} hoàn tất.` });
         }
         return;
       }
 
-      // SET @session_var = expr
-      m = norm.match(/^SET\s+(@[a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*([\s\S]+)$/i);
+      m = norm.match(/^SET\s+([\s\S]+)$/i);
       if (m) {
-        const val = this.evalExpr(m[2], ctx.localVars || {});
-        this.sessionVars[m[1].toLowerCase()] = val;
-        results.push({ type: "ok", stmt, text: `Biến ${m[1]} = ${val === null ? "NULL" : val}` });
-        return;
+        const assigns = splitTopLevelArgs(m[1]);
+        if (assigns.length > 0 && assigns.every(a => /^@[a-zA-Z_][a-zA-Z0-9_]*\s*=\s*[\s\S]+$/.test(a))) {
+          const summary = [];
+          assigns.forEach(a => {
+            const am = a.match(/^(@[a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*([\s\S]+)$/);
+            const val = this.evalExpr(am[2], ctx.localVars || {});
+            this.sessionVars[am[1].toLowerCase()] = val;
+            summary.push(`${am[1]} = ${val === null ? "NULL" : val}`);
+          });
+          results.push({ type: "ok", stmt, text: `Biến phiên: ${summary.join(", ")}` });
+          return;
+        }
       }
 
-      // PREPARE stmt_name FROM @var_or_string
       m = norm.match(/^PREPARE\s+([a-zA-Z_][a-zA-Z0-9_]*)\s+FROM\s+([\s\S]+)$/i);
       if (m) {
         const sqlStr = this.evalExpr(m[2], ctx.localVars || {});
-        this.prepared[m[1]] = String(sqlStr || "");
+        this.prepared[m[1].toLowerCase()] = String(sqlStr || "");
         results.push({ type: "ok", stmt, text: `Statement '${m[1]}' prepared.` });
         return;
       }
 
-      // EXECUTE stmt_name [USING @p1, @p2...]
       m = norm.match(/^EXECUTE\s+([a-zA-Z_][a-zA-Z0-9_]*)(?:\s+USING\s+([\s\S]+))?$/i);
       if (m) {
-        let pSql = this.prepared[m[1]];
+        let pSql = this.prepared[m[1].toLowerCase()];
         if (!pSql) throw new Error(`ERROR 1243 (HY000): Unknown prepared statement handler (${m[1]})`);
         const usingArgs = m[2] ? splitTopLevelArgs(m[2]) : [];
         let argIdx = 0;
@@ -1712,7 +2143,10 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         let inS = false;
         for (let i = 0; i < pSql.length; i++) {
           const ch = pSql[i];
-          if (ch === "'") inS = !inS;
+          if (ch === "'") {
+            if (inS && pSql[i + 1] === "'") { boundSql += "''"; i++; continue; }
+            inS = !inS;
+          }
           if (ch === "?" && !inS) {
             if (argIdx >= usingArgs.length) throw new Error("Không đủ tham số trong EXECUTE ... USING.");
             const val = this.evalExpr(usingArgs[argIdx++], ctx.localVars || {});
@@ -1725,28 +2159,27 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         return;
       }
 
-      // DEALLOCATE PREPARE stmt_name
       m = norm.match(/^(?:DEALLOCATE|DROP)\s+PREPARE\s+([a-zA-Z_][a-zA-Z0-9_]*)$/i);
       if (m) {
-        delete this.prepared[m[1]];
+        delete this.prepared[m[1].toLowerCase()];
         results.push({ type: "ok", stmt, text: `Prepared statement '${m[1]}' deallocated.` });
         return;
       }
 
-      // SHOW PROCEDURE/FUNCTION STATUS
-      m = norm.match(/^SHOW\s+(PROCEDURE|FUNCTION)\s+STATUS(?:\s+WHERE\s+([\s\S]+))?$/i);
+      m = norm.match(/^SHOW\s+(PROCEDURE|FUNCTION)\s+STATUS(?:\s+(?:WHERE|LIKE)\s+([\s\S]+))?$/i);
       if (m) {
         const kind = m[1].toUpperCase();
         let list = Object.values(this.routines).filter(r => r.type === kind);
         if (m[2]) {
-          const likeM = m[2].match(/Name\s+LIKE\s+'([^']+)'/i);
+          const likeM = m[2].match(/(?:Name\s+LIKE\s+)?'([^']+)'/i);
           if (likeM) {
-            const rx = new RegExp("^" + likeM[1].replace(/\\_/g, "_").replace(/%/g, ".*").replace(/_/g, ".") + "$", "i");
+            const rx = buildLikeRegex(likeM[1]);
             list = list.filter(r => rx.test(r.name));
           }
         }
         results.push({
           type: "table",
+          vertical,
           stmt,
           columns: ["Db", "Name", "Type", "Definer", "Created", "Security_type"],
           rows: list.map(r => ["classicmodels", r.name, r.type, "root@localhost", r.created, "DEFINER"])
@@ -1754,14 +2187,14 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         return;
       }
 
-      // SHOW CREATE PROCEDURE / FUNCTION
-      m = norm.match(/^SHOW\s+CREATE\s+(PROCEDURE|FUNCTION)\s+`?([a-zA-Z0-9_]+)`?$/i);
+      m = norm.match(/^SHOW\s+CREATE\s+(PROCEDURE|FUNCTION)\s+(?:`?classicmodels`?\.)?`?([a-zA-Z0-9_]+)`?$/i);
       if (m) {
         const kind = m[1].toUpperCase();
-        const r = this.routines[m[2]];
+        const r = this.getRoutine(m[2]);
         if (!r || r.type !== kind) throw new Error(`ERROR 1305 (42000): ${kind} ${m[2]} does not exist`);
         results.push({
           type: "table",
+          vertical,
           stmt,
           columns: [kind === "PROCEDURE" ? "Procedure" : "Function", "sql_mode", kind === "PROCEDURE" ? "Create Procedure" : "Create Function"],
           rows: [[r.name, "STRICT_TRANS_TABLES", r.rawSql]]
@@ -1769,12 +2202,11 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         return;
       }
 
-      // Standard SQL query (substitute @sessionVars and localVars)
       const subSql = this.mysqlFloatDiv(this.substituteVars(stmt, ctx.localVars || {}));
       const execRes = this.db.exec(subSql);
       if (execRes && execRes.length > 0) {
         execRes.forEach(r => {
-          results.push({ type: "table", stmt, columns: r.columns, rows: r.values });
+          results.push({ type: "table", vertical, stmt, columns: r.columns, rows: r.values });
         });
       } else {
         results.push({ type: "ok", stmt, text: "Query OK." });
@@ -1796,6 +2228,20 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         if (!r.rows || r.rows.length === 0) {
           return `<div class="stmt-msg ok"><code>${escapeHtml(r.stmt)}</code> → Tập kết quả rỗng (0 dòng).</div>`;
         }
+        if (r.vertical) {
+          const maxLen = Math.max(...r.columns.map(c => c.length));
+          const txt = r.rows.map((row, rIdx) => {
+            const hdr = `*************************** ${rIdx + 1}. row ***************************\n`;
+            const body = r.columns.map((c, ci) => `${c.padStart(maxLen, " ")}: ${row[ci] === null ? "NULL" : row[ci]}`).join("\n");
+            return hdr + body;
+          }).join("\n");
+          return `
+            <div style="margin-bottom:10px;">
+              <div style="font-size:11.5px;color:var(--muted);margin-bottom:4px;"><code>${escapeHtml(r.stmt)}\\G</code> (${r.rows.length} dòng)</div>
+              <pre class="vertical-row">${escapeHtml(txt)}</pre>
+            </div>
+          `;
+        }
         const ths = r.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("");
         const trs = r.rows.map(row => `<tr>${row.map(v => `<td>${v === null ? '<i style="color:var(--muted)">NULL</i>' : escapeHtml(v)}</td>`).join("")}</tr>`).join("");
         return `
@@ -1816,20 +2262,22 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
   }
 
   // =========================================================================
-  // 4. 15 SELF-GRADING EXERCISES
+  // 4. 20 SELF-GRADING EXERCISES (60 POINTS TOTAL = 3 PTS EACH)
   // =========================================================================
   const TASKS = [
+    // NHÓM 1: CƠ BẢN, DELIMITER & THAM SỐ
     {
       id: 1,
-      group: "Nhóm 1: Cơ bản & DELIMITER",
+      group: "Nhóm 1: Cơ bản, DELIMITER & Tham số",
       title: "Tạo Procedure không tham số sp_lab_list_offices",
-      points: 4,
+      points: 3,
       desc: "Dùng <code>DELIMITER $$</code> tạo procedure <code>sp_lab_list_offices()</code> trả về <code>officeCode</code>, <code>city</code>, <code>country</code> từ bảng <code>offices</code>, sắp xếp theo <code>officeCode</code>, sau đó gọi thử bằng <code>CALL sp_lab_list_offices();</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_list_offices()\nBEGIN\n    ...\nEND$$\nDELIMITER ;\n\nCALL sp_lab_list_offices();",
       solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_list_offices()\nBEGIN\n    SELECT officeCode, city, country\n    FROM offices\n    ORDER BY officeCode;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_list_offices();",
       hint: "Dùng DELIMITER $$ ... BEGIN SELECT officeCode, city, country FROM offices ORDER BY officeCode; END$$ DELIMITER ; rồi CALL.",
       setupSql: "",
       validate: (sql, sess, res) => {
-        const p = sess.routines["sp_lab_list_offices"];
+        const p = sess.getRoutine("sp_lab_list_offices");
         if (!p || p.type !== "PROCEDURE") return { pass: false, msg: "Chưa tìm thấy procedure sp_lab_list_offices." };
         const tbl = getLastTable(res);
         if (!tbl || tbl.rows.length !== 7 || tbl.columns.length !== 3) {
@@ -1840,15 +2288,16 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     },
     {
       id: 2,
-      group: "Nhóm 1: Cơ bản & DELIMITER",
+      group: "Nhóm 1: Cơ bản, DELIMITER & Tham số",
       title: "Tham số IN: sp_lab_list_orders_by_status",
-      points: 4,
+      points: 3,
       desc: "Tạo procedure <code>sp_lab_list_orders_by_status(IN p_status VARCHAR(20))</code> hiển thị <code>orderNumber</code>, <code>orderDate</code>, <code>status</code> các đơn hàng có trạng thái <code>p_status</code>, sắp xếp theo <code>orderNumber</code>. Sau đó gọi cho <code>'Shipped'</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_list_orders_by_status(IN p_status VARCHAR(20))\nBEGIN\n    ...\nEND$$\nDELIMITER ;\n\nCALL sp_lab_list_orders_by_status('Shipped');",
       solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_list_orders_by_status(IN p_status VARCHAR(20))\nBEGIN\n    SELECT orderNumber, orderDate, status\n    FROM orders\n    WHERE status = p_status\n    ORDER BY orderNumber;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_list_orders_by_status('Shipped');",
       hint: "Khai báo tham số IN p_status VARCHAR(20) và lọc WHERE status = p_status.",
       setupSql: "",
       validate: (sql, sess, res) => {
-        const p = sess.routines["sp_lab_list_orders_by_status"];
+        const p = sess.getRoutine("sp_lab_list_orders_by_status");
         if (!p || p.params.length !== 1 || p.params[0].mode !== "IN") return { pass: false, msg: "Cần khai báo 1 tham số IN." };
         const tbl = getLastTable(res);
         if (!tbl || tbl.rows.length !== 6) return { pass: false, msg: "Kết quả gọi cho 'Shipped' phải trả về 6 đơn hàng." };
@@ -1857,42 +2306,47 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     },
     {
       id: 3,
-      group: "Nhóm 1: Cơ bản & DELIMITER",
+      group: "Nhóm 1: Cơ bản, DELIMITER & Tham số",
       title: "Tham số OUT & SELECT INTO: sp_lab_count_payments",
-      points: 4,
+      points: 3,
       desc: "Tạo procedure <code>sp_lab_count_payments(IN p_cust INT, OUT p_cnt INT)</code> đếm số khoản thanh toán của khách hàng vào biến <code>p_cnt</code> bằng <code>SELECT COUNT(*) INTO p_cnt</code>. Gọi cho khách hàng <code>103</code> với biến <code>@cnt</code> và chạy <code>SELECT @cnt;</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_count_payments(IN p_cust INT, OUT p_cnt INT)\nBEGIN\n    SELECT COUNT(*) INTO p_cnt ...\nEND$$\nDELIMITER ;\n\nCALL sp_lab_count_payments(103, @cnt);\nSELECT @cnt;",
       solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_count_payments(IN p_cust INT, OUT p_cnt INT)\nBEGIN\n    SELECT COUNT(*) INTO p_cnt\n    FROM payments\n    WHERE customerNumber = p_cust;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_count_payments(103, @cnt);\nSELECT @cnt AS paymentCount;",
       hint: "Dùng SELECT COUNT(*) INTO p_cnt FROM payments WHERE customerNumber = p_cust;",
       setupSql: "",
-      validate: (sql, sess, res) => {
-        const p = sess.routines["sp_lab_count_payments"];
-        if (!p || p.params.length !== 2 || p.params[1].mode !== "OUT") return { pass: false, msg: "Cần khai báo IN và OUT." };
+      validate: (sql, sess) => {
+        const p = sess.getRoutine("sp_lab_count_payments");
+        if (!p || p.params.length !== 2 || p.params[1].mode !== "OUT") return { pass: false, msg: "Cần khai báo 1 tham số IN và 1 tham số OUT." };
         if (sess.sessionVars["@cnt"] !== 2) return { pass: false, msg: `Giá trị @cnt phải bằng 2 cho khách 103 (hiện tại: ${sess.sessionVars["@cnt"]}).` };
         return { pass: true, msg: "Chính xác! @cnt = 2 đã được gán qua tham số OUT." };
       }
     },
     {
       id: 4,
-      group: "Nhóm 1: Cơ bản & DELIMITER",
+      group: "Nhóm 1: Cơ bản, DELIMITER & Tham số",
       title: "Tham số INOUT: sp_lab_apply_discount",
-      points: 4,
+      points: 3,
       desc: "Tạo procedure <code>sp_lab_apply_discount(INOUT p_price DECIMAL(10,2), IN p_pct DECIMAL(5,2))</code> giảm giá: <code>SET p_price = ROUND(p_price * (1 - p_pct / 100), 2);</code>. Đặt <code>SET @p = 200;</code>, gọi <code>CALL sp_lab_apply_discount(@p, 15);</code> và <code>SELECT @p;</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_apply_discount(INOUT p_price DECIMAL(10,2), IN p_pct DECIMAL(5,2))\nBEGIN\n    ...\nEND$$\nDELIMITER ;\n\nSET @p = 200;\nCALL sp_lab_apply_discount(@p, 15);\nSELECT @p;",
       solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_apply_discount(INOUT p_price DECIMAL(10,2), IN p_pct DECIMAL(5,2))\nBEGIN\n    SET p_price = ROUND(p_price * (1 - p_pct / 100), 2);\nEND$$\nDELIMITER ;\n\nSET @p = 200;\nCALL sp_lab_apply_discount(@p, 15);\nSELECT @p AS discountedPrice;",
       hint: "Tham số đầu tiên là INOUT p_price, cập nhật trực tiếp bằng SET p_price = ...",
       setupSql: "",
       validate: (sql, sess) => {
-        const p = sess.routines["sp_lab_apply_discount"];
+        const p = sess.getRoutine("sp_lab_apply_discount");
         if (!p || p.params[0].mode !== "INOUT") return { pass: false, msg: "Tham số đầu tiên phải là INOUT." };
         if (Number(sess.sessionVars["@p"]) !== 170) return { pass: false, msg: `Sau giảm 15% của 200, @p phải là 170 (hiện tại: ${sess.sessionVars["@p"]}).` };
         return { pass: true, msg: "Chính xác! @p đã được cập nhật thành 170 thông qua INOUT." };
       }
     },
+
+    // NHÓM 2: SỬA PROCEDURE & ĐIỀU KIỆN RẼ NHÁNH
     {
       id: 5,
-      group: "Nhóm 1: Cơ bản & DELIMITER",
+      group: "Nhóm 2: Sửa Procedure & Rẽ nhánh",
       title: "Quy trình sửa Procedure: DROP + CREATE",
-      points: 4,
+      points: 3,
       desc: "Sandbox đã có <code>sp_lab_list_usa</code> (chỉ trả về <code>customerNumber, customerName</code>). Hãy dùng <code>DROP PROCEDURE IF EXISTS sp_lab_list_usa;</code> và tạo lại để trả về thêm cột <code>creditLimit</code> (khách ở USA, sắp theo <code>creditLimit DESC</code>), rồi <code>CALL sp_lab_list_usa();</code>.",
+      starterSql: "DROP PROCEDURE IF EXISTS sp_lab_list_usa;\n\nDELIMITER $$\nCREATE PROCEDURE sp_lab_list_usa()\nBEGIN\n    ...\nEND$$\nDELIMITER ;\n\nCALL sp_lab_list_usa();",
       solution: "DROP PROCEDURE IF EXISTS sp_lab_list_usa;\n\nDELIMITER $$\nCREATE PROCEDURE sp_lab_list_usa()\nBEGIN\n    SELECT customerNumber, customerName, creditLimit\n    FROM customers\n    WHERE country = 'USA'\n    ORDER BY creditLimit DESC;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_list_usa();",
       hint: "MySQL không sửa thân procedure bằng ALTER PROCEDURE, phải DROP rồi CREATE lại.",
       setupSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_list_usa() BEGIN SELECT customerNumber, customerName FROM customers WHERE country = 'USA'; END$$\nDELIMITER ;",
@@ -1906,15 +2360,16 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     },
     {
       id: 6,
-      group: "Nhóm 2: Điều kiện & Vòng lặp",
+      group: "Nhóm 2: Sửa Procedure & Rẽ nhánh",
       title: "Rẽ nhánh IF / ELSEIF / ELSE: sp_lab_classify_credit",
-      points: 4,
+      points: 3,
       desc: "Tạo procedure <code>sp_lab_classify_credit(IN p_cust INT, OUT p_tier VARCHAR(20))</code>: đọc <code>creditLimit</code> của khách vào biến cục bộ <code>v_limit</code>; nếu <code>&gt;= 100000</code> gán <code>'PLATINUM'</code>, <code>&gt;= 50000</code> gán <code>'GOLD'</code>, ngược lại gán <code>'SILVER'</code>. Gọi cho khách <code>124</code> với <code>@tier</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_classify_credit(IN p_cust INT, OUT p_tier VARCHAR(20))\nBEGIN\n    DECLARE v_limit DECIMAL(10,2) DEFAULT 0;\n    ...\nEND$$\nDELIMITER ;\n\nCALL sp_lab_classify_credit(124, @tier);\nSELECT @tier;",
       solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_classify_credit(IN p_cust INT, OUT p_tier VARCHAR(20))\nBEGIN\n    DECLARE v_limit DECIMAL(10,2) DEFAULT 0;\n    SELECT creditLimit INTO v_limit FROM customers WHERE customerNumber = p_cust;\n    IF v_limit >= 100000 THEN\n        SET p_tier = 'PLATINUM';\n    ELSEIF v_limit >= 50000 THEN\n        SET p_tier = 'GOLD';\n    ELSE\n        SET p_tier = 'SILVER';\n    END IF;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_classify_credit(124, @tier);\nSELECT @tier;",
       hint: "Dùng DECLARE v_limit ...; SELECT creditLimit INTO v_limit ...; và IF ... ELSEIF ... ELSE ... END IF;",
       setupSql: "",
       validate: (sql, sess) => {
-        const p = sess.routines["sp_lab_classify_credit"];
+        const p = sess.getRoutine("sp_lab_classify_credit");
         if (!p) return { pass: false, msg: "Chưa thấy procedure sp_lab_classify_credit." };
         if (sess.sessionVars["@tier"] !== "PLATINUM") return { pass: false, msg: "Khách 124 (210500) phải xếp hạng PLATINUM." };
         sess.executeAll("CALL sp_lab_classify_credit(112, @t2); CALL sp_lab_classify_credit(103, @t3);");
@@ -1926,15 +2381,16 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     },
     {
       id: 7,
-      group: "Nhóm 2: Điều kiện & Vòng lặp",
-      title: "Cấu trúc CASE: sp_lab_order_status_label",
-      points: 4,
-      desc: "Tạo procedure <code>sp_lab_order_status_label(IN p_status VARCHAR(20), OUT p_label VARCHAR(50))</code> dùng <code>CASE p_status</code>: <code>'Shipped' → 'Da giao'</code>, <code>'In Process' → 'Dang xu ly'</code>, <code>'Cancelled' → 'Da huy'</code>, <code>ELSE → 'Khac'</code>. Gọi với <code>'In Process'</code> ra <code>@lbl</code>.",
+      group: "Nhóm 2: Sửa Procedure & Rẽ nhánh",
+      title: "Simple CASE: sp_lab_order_status_label",
+      points: 3,
+      desc: "Tạo procedure <code>sp_lab_order_status_label(IN p_status VARCHAR(20), OUT p_label VARCHAR(50))</code> dùng Simple <code>CASE p_status</code>: <code>'Shipped' → 'Da giao'</code>, <code>'In Process' → 'Dang xu ly'</code>, <code>'Cancelled' → 'Da huy'</code>, <code>ELSE → 'Khac'</code>. Gọi với <code>'In Process'</code> ra <code>@lbl</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_order_status_label(IN p_status VARCHAR(20), OUT p_label VARCHAR(50))\nBEGIN\n    CASE p_status\n        WHEN ...\n    END CASE;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_order_status_label('In Process', @lbl);\nSELECT @lbl;",
       solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_order_status_label(IN p_status VARCHAR(20), OUT p_label VARCHAR(50))\nBEGIN\n    CASE p_status\n        WHEN 'Shipped' THEN SET p_label = 'Da giao';\n        WHEN 'In Process' THEN SET p_label = 'Dang xu ly';\n        WHEN 'Cancelled' THEN SET p_label = 'Da huy';\n        ELSE SET p_label = 'Khac';\n    END CASE;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_order_status_label('In Process', @lbl);\nSELECT @lbl;",
       hint: "Dùng CASE p_status WHEN '...' THEN SET ...; ... ELSE SET ...; END CASE;",
       setupSql: "",
       validate: (sql, sess) => {
-        if (!/\bCASE\b[\s\S]*\bEND\s+CASE\b/i.test(sql)) return { pass: false, msg: "Cần dùng cấu trúc CASE ... END CASE." };
+        if (!/\bCASE\s+p_status\b[\s\S]*\bEND\s+CASE\b/i.test(sql)) return { pass: false, msg: "Cần dùng cấu trúc Simple CASE (CASE p_status ... END CASE)." };
         if (sess.sessionVars["@lbl"] !== "Dang xu ly") return { pass: false, msg: "Giá trị @lbl cho 'In Process' phải là 'Dang xu ly'." };
         sess.executeAll("CALL sp_lab_order_status_label('Cancelled', @c1); CALL sp_lab_order_status_label('On Hold', @c2);");
         if (sess.sessionVars["@c1"] !== "Da huy" || sess.sessionVars["@c2"] !== "Khac") return { pass: false, msg: "Các nhánh WHEN/ELSE chưa đúng." };
@@ -1943,10 +2399,33 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
     },
     {
       id: 8,
-      group: "Nhóm 2: Điều kiện & Vòng lặp",
+      group: "Nhóm 2: Sửa Procedure & Rẽ nhánh",
+      title: "Searched CASE: sp_lab_stock_status",
+      points: 3,
+      desc: "Tạo procedure <code>sp_lab_stock_status(IN p_code VARCHAR(15), OUT p_msg VARCHAR(30))</code> dùng <strong>Searched CASE</strong> (<code>CASE WHEN ... THEN ...</code>) kiểm tra <code>quantityInStock</code> của sản phẩm <code>p_code</code> trong bảng <code>products</code>: <code>&gt;= 5000 → 'HIGH'</code>, <code>&gt;= 1000 → 'MEDIUM'</code>, ngược lại <code>'LOW'</code>. Gọi cho <code>'S12_1099'</code> (tồn 68) ra <code>@stk</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_stock_status(IN p_code VARCHAR(15), OUT p_msg VARCHAR(30))\nBEGIN\n    DECLARE v_qty INT DEFAULT 0;\n    SELECT quantityInStock INTO v_qty FROM products WHERE productCode = p_code;\n    CASE\n        WHEN ...\n    END CASE;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_stock_status('S12_1099', @stk);\nSELECT @stk;",
+      solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_stock_status(IN p_code VARCHAR(15), OUT p_msg VARCHAR(30))\nBEGIN\n    DECLARE v_qty INT DEFAULT 0;\n    SELECT quantityInStock INTO v_qty FROM products WHERE productCode = p_code;\n    CASE\n        WHEN v_qty >= 5000 THEN SET p_msg = 'HIGH';\n        WHEN v_qty >= 1000 THEN SET p_msg = 'MEDIUM';\n        ELSE SET p_msg = 'LOW';\n    END CASE;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_stock_status('S12_1099', @stk);\nSELECT @stk;",
+      hint: "Dùng Searched CASE (không ghi biểu thức ngay sau CASE): CASE WHEN v_qty >= 5000 THEN SET p_msg = 'HIGH'; ... END CASE;",
+      setupSql: "",
+      validate: (sql, sess) => {
+        if (!/\bCASE\s+WHEN\b/i.test(sql)) return { pass: false, msg: "Cần sử dụng Searched CASE (CASE WHEN điều_kiện THEN ...)." };
+        if (sess.sessionVars["@stk"] !== "LOW") return { pass: false, msg: "Sản phẩm S12_1099 (tồn 68) phải cho @stk = 'LOW'." };
+        sess.executeAll("CALL sp_lab_stock_status('S10_1678', @s1); CALL sp_lab_stock_status('S10_4757', @s2);");
+        if (sess.sessionVars["@s1"] !== "HIGH" || sess.sessionVars["@s2"] !== "MEDIUM") {
+          return { pass: false, msg: "Kiểm tra lại nhánh >= 5000 (HIGH) và >= 1000 (MEDIUM)." };
+        }
+        return { pass: true, msg: "Chính xác! Searched CASE phân loại đúng HIGH / MEDIUM / LOW." };
+      }
+    },
+
+    // NHÓM 3: VÒNG LẶP
+    {
+      id: 9,
+      group: "Nhóm 3: Vòng lặp LOOP, WHILE, REPEAT",
       title: "Vòng lặp LOOP + LEAVE: sp_lab_sum_loop",
-      points: 4,
+      points: 3,
       desc: "Tạo procedure <code>sp_lab_sum_loop(IN p_n INT, OUT p_sum INT)</code> dùng <code>LOOP</code> có nhãn và <code>LEAVE</code> để tính tổng các số nguyên từ <code>1</code> đến <code>p_n</code>. Gọi thử <code>CALL sp_lab_sum_loop(10, @s);</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_sum_loop(IN p_n INT, OUT p_sum INT)\nBEGIN\n    DECLARE i INT DEFAULT 1;\n    SET p_sum = 0;\n    sum_loop: LOOP\n        ...\n    END LOOP sum_loop;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_sum_loop(10, @s);\nSELECT @s;",
       solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_sum_loop(IN p_n INT, OUT p_sum INT)\nBEGIN\n    DECLARE i INT DEFAULT 1;\n    SET p_sum = 0;\n    sum_loop: LOOP\n        IF i > p_n THEN\n            LEAVE sum_loop;\n        END IF;\n        SET p_sum = p_sum + i;\n        SET i = i + 1;\n    END LOOP sum_loop;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_sum_loop(10, @s);\nSELECT @s;",
       hint: "Khai báo i = 1, p_sum = 0; dùng sum_loop: LOOP IF i > p_n THEN LEAVE sum_loop; END IF; ... END LOOP;",
       setupSql: "",
@@ -1957,11 +2436,28 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       }
     },
     {
-      id: 9,
-      group: "Nhóm 2: Điều kiện & Vòng lặp",
+      id: 10,
+      group: "Nhóm 3: Vòng lặp LOOP, WHILE, REPEAT",
+      title: "LOOP + ITERATE + LEAVE: sp_lab_sum_odd_iterate",
+      points: 3,
+      desc: "Tạo procedure <code>sp_lab_sum_odd_iterate(IN p_n INT, OUT p_sum INT)</code> dùng <code>LOOP</code> có nhãn, <code>ITERATE</code> (bỏ qua các số chẵn <code>MOD(i, 2) = 0</code> hoặc <code>i % 2 = 0</code>) và <code>LEAVE</code> để tính tổng các số lẻ từ <code>1</code> đến <code>p_n</code>. Gọi với <code>p_n = 10</code> ra <code>@odd_sum</code> (bằng 25).",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_sum_odd_iterate(IN p_n INT, OUT p_sum INT)\nBEGIN\n    DECLARE i INT DEFAULT 0;\n    SET p_sum = 0;\n    odd_loop: LOOP\n        SET i = i + 1;\n        IF i > p_n THEN LEAVE odd_loop; END IF;\n        ...\n    END LOOP odd_loop;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_sum_odd_iterate(10, @odd_sum);\nSELECT @odd_sum;",
+      solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_sum_odd_iterate(IN p_n INT, OUT p_sum INT)\nBEGIN\n    DECLARE i INT DEFAULT 0;\n    SET p_sum = 0;\n    odd_loop: LOOP\n        SET i = i + 1;\n        IF i > p_n THEN\n            LEAVE odd_loop;\n        END IF;\n        IF MOD(i, 2) = 0 THEN\n            ITERATE odd_loop;\n        END IF;\n        SET p_sum = p_sum + i;\n    END LOOP odd_loop;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_sum_odd_iterate(10, @odd_sum);\nSELECT @odd_sum;",
+      hint: "Tăng i trước rồi kiểm tra IF i > p_n THEN LEAVE ...; IF MOD(i, 2) = 0 THEN ITERATE ...; END IF; SET p_sum = p_sum + i;",
+      setupSql: "",
+      validate: (sql, sess) => {
+        if (!/\bITERATE\b/i.test(sql) || !/\bLEAVE\b/i.test(sql)) return { pass: false, msg: "Cần sử dụng cả ITERATE và LEAVE trong vòng lặp." };
+        if (sess.sessionVars["@odd_sum"] !== 25) return { pass: false, msg: `Tổng các số lẻ 1+3+5+7+9 phải là 25 (hiện tại: ${sess.sessionVars["@odd_sum"]}).` };
+        return { pass: true, msg: "Tuyệt vời! ITERATE đã bỏ qua đúng các số chẵn và tính tổng = 25." };
+      }
+    },
+    {
+      id: 11,
+      group: "Nhóm 3: Vòng lặp LOOP, WHILE, REPEAT",
       title: "Vòng lặp WHILE: sp_lab_factorial_while",
-      points: 4,
+      points: 3,
       desc: "Tạo procedure <code>sp_lab_factorial_while(IN p_n INT, OUT p_fact BIGINT)</code> dùng vòng lặp <code>WHILE</code> tính giai thừa <code>p_n!</code>. Gọi thử cho <code>p_n = 5</code> vào biến <code>@f</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_factorial_while(IN p_n INT, OUT p_fact BIGINT)\nBEGIN\n    DECLARE i INT DEFAULT 1;\n    SET p_fact = 1;\n    WHILE ... DO\n        ...\n    END WHILE;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_factorial_while(5, @f);\nSELECT @f;",
       solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_factorial_while(IN p_n INT, OUT p_fact BIGINT)\nBEGIN\n    DECLARE i INT DEFAULT 1;\n    SET p_fact = 1;\n    WHILE i <= p_n DO\n        SET p_fact = p_fact * i;\n        SET i = i + 1;\n    END WHILE;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_factorial_while(5, @f);\nSELECT @f;",
       hint: "Dùng WHILE i <= p_n DO SET p_fact = p_fact * i; SET i = i + 1; END WHILE;",
       setupSql: "",
@@ -1972,11 +2468,12 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       }
     },
     {
-      id: 10,
-      group: "Nhóm 2: Điều kiện & Vòng lặp",
+      id: 12,
+      group: "Nhóm 3: Vòng lặp LOOP, WHILE, REPEAT",
       title: "Vòng lặp REPEAT ... UNTIL: sp_lab_sum_even_repeat",
-      points: 4,
+      points: 3,
       desc: "Tạo procedure <code>sp_lab_sum_even_repeat(IN p_limit INT, OUT p_total INT)</code> dùng <code>REPEAT ... UNTIL ... END REPEAT</code> tính tổng các số chẵn dương từ <code>2</code> đến <code>p_limit</code> (giả sử <code>p_limit >= 2</code>). Gọi với <code>p_limit = 10</code> vào <code>@even_sum</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_sum_even_repeat(IN p_limit INT, OUT p_total INT)\nBEGIN\n    DECLARE i INT DEFAULT 2;\n    SET p_total = 0;\n    REPEAT\n        ...\n    UNTIL i > p_limit END REPEAT;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_sum_even_repeat(10, @even_sum);\nSELECT @even_sum;",
       solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_sum_even_repeat(IN p_limit INT, OUT p_total INT)\nBEGIN\n    DECLARE i INT DEFAULT 2;\n    SET p_total = 0;\n    REPEAT\n        SET p_total = p_total + i;\n        SET i = i + 2;\n    UNTIL i > p_limit END REPEAT;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_sum_even_repeat(10, @even_sum);\nSELECT @even_sum;",
       hint: "Lưu ý không có dấu ; trước UNTIL: REPEAT ... UNTIL i > p_limit END REPEAT;",
       setupSql: "",
@@ -1986,12 +2483,15 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         return { pass: true, msg: "Chính xác! REPEAT ... UNTIL trả về đúng 30." };
       }
     },
+
+    // NHÓM 4: CURSOR & PREPARED STATEMENT
     {
-      id: 11,
-      group: "Nhóm 3: Cursor & Prepared Statement",
+      id: 13,
+      group: "Nhóm 4: Cursor & Prepared Statement",
       title: "Cursor + Handler: sp_lab_cursor_order_total",
-      points: 4,
+      points: 3,
       desc: "Tạo procedure <code>sp_lab_cursor_order_total(IN p_order INT, OUT p_total DECIMAL(12,2))</code> dùng <code>CURSOR</code> duyệt từng dòng của đơn hàng <code>p_order</code> trong <code>orderdetails</code> (lấy <code>quantityOrdered, priceEach</code>), kết hợp <code>DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;</code> để cộng dồn thành tiền. Gọi cho đơn <code>10100</code> vào <code>@ord_total</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_cursor_order_total(IN p_order INT, OUT p_total DECIMAL(12,2))\nBEGIN\n    DECLARE done INT DEFAULT 0;\n    DECLARE v_qty INT DEFAULT 0;\n    DECLARE v_price DECIMAL(10,2) DEFAULT 0;\n    DECLARE cur CURSOR FOR ...;\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;\n    ...\nEND$$\nDELIMITER ;\n\nCALL sp_lab_cursor_order_total(10100, @ord_total);\nSELECT @ord_total;",
       solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_cursor_order_total(IN p_order INT, OUT p_total DECIMAL(12,2))\nBEGIN\n    DECLARE done INT DEFAULT 0;\n    DECLARE v_qty INT DEFAULT 0;\n    DECLARE v_price DECIMAL(10,2) DEFAULT 0;\n    DECLARE cur CURSOR FOR SELECT quantityOrdered, priceEach FROM orderdetails WHERE orderNumber = p_order;\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;\n\n    SET p_total = 0;\n    OPEN cur;\n    read_loop: LOOP\n        FETCH cur INTO v_qty, v_price;\n        IF done = 1 THEN LEAVE read_loop; END IF;\n        SET p_total = p_total + (v_qty * v_price);\n    END LOOP;\n    CLOSE cur;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_cursor_order_total(10100, @ord_total);\nSELECT @ord_total;",
       hint: "Nhớ thứ tự: DECLARE biến -> DECLARE CURSOR -> DECLARE CONTINUE HANDLER FOR NOT FOUND -> OPEN -> LOOP/FETCH -> CLOSE.",
       setupSql: "",
@@ -1999,7 +2499,6 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
         if (!/\bCURSOR\s+FOR\b/i.test(sql) || !/\bCONTINUE\s+HANDLER\s+FOR\s+NOT\s+FOUND\b/i.test(sql)) {
           return { pass: false, msg: "Cần khai báo CURSOR và CONTINUE HANDLER FOR NOT FOUND." };
         }
-        // Order 10100: 30*136 + 50*75.5 = 4080 + 3775 = 7855
         if (Number(sess.sessionVars["@ord_total"]) !== 7855) {
           return { pass: false, msg: `Tổng tiền đơn 10100 phải là 7855 (hiện tại: ${sess.sessionVars["@ord_total"]}).` };
         }
@@ -2007,11 +2506,31 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       }
     },
     {
-      id: 12,
-      group: "Nhóm 3: Cursor & Prepared Statement",
+      id: 14,
+      group: "Nhóm 4: Cursor & Prepared Statement",
+      title: "Cursor thống kê khách hàng: sp_lab_cursor_country_credit",
+      points: 3,
+      desc: "Tạo procedure <code>sp_lab_cursor_country_credit(IN p_country VARCHAR(50), OUT p_sum DECIMAL(12,2))</code> dùng <code>CURSOR</code> duyệt <code>creditLimit</code> của các khách hàng ở quốc gia <code>p_country</code> và cộng dồn vào <code>p_sum</code>. Gọi cho <code>'USA'</code> vào biến <code>@usa_credit</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_cursor_country_credit(IN p_country VARCHAR(50), OUT p_sum DECIMAL(12,2))\nBEGIN\n    DECLARE done INT DEFAULT 0;\n    DECLARE v_lim DECIMAL(10,2) DEFAULT 0;\n    ...\nEND$$\nDELIMITER ;\n\nCALL sp_lab_cursor_country_credit('USA', @usa_credit);\nSELECT @usa_credit;",
+      solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_cursor_country_credit(IN p_country VARCHAR(50), OUT p_sum DECIMAL(12,2))\nBEGIN\n    DECLARE done INT DEFAULT 0;\n    DECLARE v_lim DECIMAL(10,2) DEFAULT 0;\n    DECLARE cur CURSOR FOR SELECT creditLimit FROM customers WHERE country = p_country;\n    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;\n\n    SET p_sum = 0;\n    OPEN cur;\n    lp: LOOP\n        FETCH cur INTO v_lim;\n        IF done = 1 THEN LEAVE lp; END IF;\n        SET p_sum = p_sum + COALESCE(v_lim, 0);\n    END LOOP;\n    CLOSE cur;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_cursor_country_credit('USA', @usa_credit);\nSELECT @usa_credit;",
+      hint: "Duyệt SELECT creditLimit FROM customers WHERE country = p_country bằng CURSOR + CONTINUE HANDLER.",
+      setupSql: "",
+      validate: (sql, sess) => {
+        if (!/\bCURSOR\s+FOR\b/i.test(sql)) return { pass: false, msg: "Cần sử dụng CURSOR để duyệt từng khách hàng." };
+        // USA customers: 71800 + 210500 + 64600 + 114900 + 0 + 43400 + 11000 = 516200
+        if (Number(sess.sessionVars["@usa_credit"]) !== 516200) {
+          return { pass: false, msg: `Tổng creditLimit của 7 khách USA phải là 516200 (hiện tại: ${sess.sessionVars["@usa_credit"]}).` };
+        }
+        return { pass: true, msg: "Chính xác! Cursor cộng dồn đúng 516200 cho khách hàng USA." };
+      }
+    },
+    {
+      id: 15,
+      group: "Nhóm 4: Cursor & Prepared Statement",
       title: "Prepared Statement với Placeholder ?",
-      points: 4,
+      points: 3,
       desc: "Viết script dùng <code>PREPARE</code>, <code>EXECUTE ... USING</code> và <code>DEALLOCATE PREPARE</code>: gán <code>SET @sql_stmt = 'SELECT customerNumber, customerName, creditLimit FROM customers WHERE country = ? AND creditLimit >= ? ORDER BY customerNumber';</code>, đặt <code>SET @c = 'USA'; SET @lim = 100000;</code>, rồi thực thi với <code>USING @c, @lim</code>.",
+      starterSql: "SET @sql_stmt = 'SELECT customerNumber, customerName, creditLimit FROM customers WHERE country = ? AND creditLimit >= ? ORDER BY customerNumber';\nSET @c = 'USA';\nSET @lim = 100000;\n\nPREPARE ...\nEXECUTE ...\nDEALLOCATE PREPARE ...;",
       solution: "SET @sql_stmt = 'SELECT customerNumber, customerName, creditLimit FROM customers WHERE country = ? AND creditLimit >= ? ORDER BY customerNumber';\nSET @c = 'USA';\nSET @lim = 100000;\n\nPREPARE stmt_usa FROM @sql_stmt;\nEXECUTE stmt_usa USING @c, @lim;\nDEALLOCATE PREPARE stmt_usa;",
       hint: "Dùng PREPARE stmt_name FROM @sql_stmt; EXECUTE stmt_name USING @c, @lim; DEALLOCATE PREPARE stmt_name;",
       setupSql: "",
@@ -2027,16 +2546,42 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       }
     },
     {
-      id: 13,
-      group: "Nhóm 4: Stored Functions & Metadata",
-      title: "Tạo Stored Function thuần tính toán: fn_lab_discount_price",
-      points: 4,
+      id: 16,
+      group: "Nhóm 4: Cursor & Prepared Statement",
+      title: "Dynamic SQL trong Procedure: sp_lab_top_customers",
+      points: 3,
+      desc: "Tạo procedure <code>sp_lab_top_customers(IN p_country VARCHAR(50), IN p_limit INT)</code> dùng <code>PREPARE</code> / <code>EXECUTE ... USING</code> bên trong thân procedure để lấy top <code>p_limit</code> khách hàng có <code>creditLimit</code> cao nhất tại <code>p_country</code> (gồm <code>customerNumber, customerName, creditLimit</code>). Gọi thử <code>CALL sp_lab_top_customers('USA', 3);</code>.",
+      starterSql: "DELIMITER $$\nCREATE PROCEDURE sp_lab_top_customers(IN p_country VARCHAR(50), IN p_limit INT)\nBEGIN\n    SET @c = p_country;\n    SET @lim = p_limit;\n    SET @q = 'SELECT customerNumber, customerName, creditLimit FROM customers WHERE country = ? ORDER BY creditLimit DESC LIMIT ?';\n    ...\nEND$$\nDELIMITER ;\n\nCALL sp_lab_top_customers('USA', 3);",
+      solution: "DELIMITER $$\nCREATE PROCEDURE sp_lab_top_customers(IN p_country VARCHAR(50), IN p_limit INT)\nBEGIN\n    SET @c = p_country;\n    SET @lim = p_limit;\n    SET @q = 'SELECT customerNumber, customerName, creditLimit FROM customers WHERE country = ? ORDER BY creditLimit DESC LIMIT ?';\n    PREPARE ps_top FROM @q;\n    EXECUTE ps_top USING @c, @lim;\n    DEALLOCATE PREPARE ps_top;\nEND$$\nDELIMITER ;\n\nCALL sp_lab_top_customers('USA', 3);",
+      hint: "Gán tham số vào @c, @lim rồi dùng PREPARE ps_top FROM @q; EXECUTE ps_top USING @c, @lim; DEALLOCATE PREPARE ps_top;",
+      setupSql: "",
+      validate: (sql, sess, res) => {
+        const p = sess.getRoutine("sp_lab_top_customers");
+        if (!p || p.type !== "PROCEDURE") return { pass: false, msg: "Chưa tìm thấy procedure sp_lab_top_customers." };
+        if (!/\bPREPARE\b/i.test(p.bodyText) || !/\bEXECUTE\b/i.test(p.bodyText)) {
+          return { pass: false, msg: "Bên trong thân procedure phải dùng PREPARE và EXECUTE." };
+        }
+        const tbl = getLastTable(res);
+        if (!tbl || tbl.rows.length !== 3 || tbl.rows[0][0] !== 124 || tbl.rows[1][0] !== 131 || tbl.rows[2][0] !== 112) {
+          return { pass: false, msg: "CALL sp_lab_top_customers('USA', 3) phải trả về đúng 3 khách: 124, 131, 112." };
+        }
+        return { pass: true, msg: "Xuất sắc! Đã kết hợp thành công Dynamic SQL bên trong Stored Procedure." };
+      }
+    },
+
+    // NHÓM 5: STORED FUNCTIONS & METADATA
+    {
+      id: 17,
+      group: "Nhóm 5: Stored Functions & Metadata",
+      title: "Stored Function thuần tính toán: fn_lab_discount_price",
+      points: 3,
       desc: "Tạo function <code>fn_lab_discount_price(p_price DECIMAL(10,2), p_rate DECIMAL(5,2))</code> trả về <code>DECIMAL(10,2)</code> với đặc tính <code>DETERMINISTIC NO SQL</code>, tính <code>ROUND(p_price * (1 - p_rate / 100), 2)</code>. Sau đó chạy <code>SELECT productCode, MSRP, fn_lab_discount_price(MSRP, 10) AS promoPrice FROM products ORDER BY productCode LIMIT 5;</code>.",
+      starterSql: "DELIMITER $$\nCREATE FUNCTION fn_lab_discount_price(p_price DECIMAL(10,2), p_rate DECIMAL(5,2))\nRETURNS DECIMAL(10,2)\nDETERMINISTIC NO SQL\nBEGIN\n    RETURN ...;\nEND$$\nDELIMITER ;\n\nSELECT productCode, MSRP, fn_lab_discount_price(MSRP, 10) AS promoPrice\nFROM products ORDER BY productCode LIMIT 5;",
       solution: "DELIMITER $$\nCREATE FUNCTION fn_lab_discount_price(p_price DECIMAL(10,2), p_rate DECIMAL(5,2))\nRETURNS DECIMAL(10,2)\nDETERMINISTIC NO SQL\nBEGIN\n    RETURN ROUND(p_price * (1 - p_rate / 100), 2);\nEND$$\nDELIMITER ;\n\nSELECT productCode, MSRP, fn_lab_discount_price(MSRP, 10) AS promoPrice\nFROM products ORDER BY productCode LIMIT 5;",
       hint: "Dùng CREATE FUNCTION ... RETURNS DECIMAL(10,2) DETERMINISTIC NO SQL BEGIN RETURN ...; END$$",
       setupSql: "",
       validate: (sql, sess, res) => {
-        const f = sess.routines["fn_lab_discount_price"];
+        const f = sess.getRoutine("fn_lab_discount_price");
         if (!f || f.type !== "FUNCTION") return { pass: false, msg: "Chưa tìm thấy stored function fn_lab_discount_price." };
         const tbl = getLastTable(res);
         if (!tbl || tbl.rows.length !== 5 || Number(tbl.rows[0][2]) !== 86.13) {
@@ -2046,16 +2591,17 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       }
     },
     {
-      id: 14,
-      group: "Nhóm 4: Stored Functions & Metadata",
+      id: 18,
+      group: "Nhóm 5: Stored Functions & Metadata",
       title: "Stored Function đọc CSDL: fn_lab_order_total",
-      points: 4,
+      points: 3,
       desc: "Tạo function <code>fn_lab_order_total(p_order INT)</code> với <code>RETURNS DECIMAL(12,2) READS SQL DATA</code>, tính tổng <code>COALESCE(SUM(quantityOrdered * priceEach), 0)</code> của đơn hàng <code>p_order</code> trong <code>orderdetails</code> và <code>RETURN</code> kết quả. Chạy <code>SELECT orderNumber, fn_lab_order_total(orderNumber) AS orderTotal FROM orders ORDER BY orderNumber LIMIT 4;</code>.",
+      starterSql: "DELIMITER $$\nCREATE FUNCTION fn_lab_order_total(p_order INT)\nRETURNS DECIMAL(12,2)\nREADS SQL DATA\nBEGIN\n    DECLARE v_total DECIMAL(12,2) DEFAULT 0;\n    ...\n    RETURN v_total;\nEND$$\nDELIMITER ;\n\nSELECT orderNumber, fn_lab_order_total(orderNumber) AS orderTotal\nFROM orders ORDER BY orderNumber LIMIT 4;",
       solution: "DELIMITER $$\nCREATE FUNCTION fn_lab_order_total(p_order INT)\nRETURNS DECIMAL(12,2)\nREADS SQL DATA\nBEGIN\n    DECLARE v_total DECIMAL(12,2) DEFAULT 0;\n    SELECT COALESCE(SUM(quantityOrdered * priceEach), 0) INTO v_total\n    FROM orderdetails\n    WHERE orderNumber = p_order;\n    RETURN v_total;\nEND$$\nDELIMITER ;\n\nSELECT orderNumber, fn_lab_order_total(orderNumber) AS orderTotal\nFROM orders ORDER BY orderNumber LIMIT 4;",
       hint: "Khai báo READS SQL DATA, dùng SELECT ... INTO v_total FROM orderdetails WHERE orderNumber = p_order; rồi RETURN v_total;",
       setupSql: "",
       validate: (sql, sess, res) => {
-        const f = sess.routines["fn_lab_order_total"];
+        const f = sess.getRoutine("fn_lab_order_total");
         if (!f || f.type !== "FUNCTION") return { pass: false, msg: "Chưa tìm thấy function fn_lab_order_total." };
         const tbl = getLastTable(res);
         if (!tbl || tbl.rows.length !== 4 || Number(tbl.rows[0][1]) !== 7855) {
@@ -2065,30 +2611,53 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
       }
     },
     {
-      id: 15,
-      group: "Nhóm 4: Stored Functions & Metadata",
-      title: "Quản trị Metadata qua INFORMATION_SCHEMA.ROUTINES",
-      points: 4,
-      desc: "Sandbox đã có sẵn 1 Procedure và 1 Function. Hãy viết truy vấn lấy <code>ROUTINE_NAME</code>, <code>ROUTINE_TYPE</code>, <code>IS_DETERMINISTIC</code> từ <code>INFORMATION_SCHEMA.ROUTINES</code> với <code>ROUTINE_SCHEMA = 'classicmodels'</code>, sắp xếp theo <code>ROUTINE_NAME</code>.",
-      solution: "SELECT ROUTINE_NAME, ROUTINE_TYPE, IS_DETERMINISTIC\nFROM INFORMATION_SCHEMA.ROUTINES\nWHERE ROUTINE_SCHEMA = 'classicmodels'\nORDER BY ROUTINE_NAME;",
-      hint: "Truy vấn FROM INFORMATION_SCHEMA.ROUTINES WHERE ROUTINE_SCHEMA = 'classicmodels' ORDER BY ROUTINE_NAME;",
+      id: 19,
+      group: "Nhóm 5: Stored Functions & Metadata",
+      title: "Stored Function phân hạng trong SELECT & WHERE: fn_lab_customer_level",
+      points: 3,
+      desc: "Tạo function <code>fn_lab_customer_level(p_credit DECIMAL(10,2))</code> (<code>RETURNS VARCHAR(20) DETERMINISTIC NO SQL</code>): trả về <code>'PLATINUM'</code> nếu <code>&gt;= 100000</code>, <code>'GOLD'</code> nếu <code>&gt;= 50000</code>, ngược lại <code>'SILVER'</code>. Sau đó dùng trong <code>WHERE</code>: liệt kê <code>customerNumber, customerName, fn_lab_customer_level(creditLimit) AS level</code> các khách đạt hạng <code>'PLATINUM'</code> sắp theo <code>customerNumber</code>.",
+      starterSql: "DELIMITER $$\nCREATE FUNCTION fn_lab_customer_level(p_credit DECIMAL(10,2))\nRETURNS VARCHAR(20)\nDETERMINISTIC NO SQL\nBEGIN\n    ...\nEND$$\nDELIMITER ;\n\nSELECT customerNumber, customerName, fn_lab_customer_level(creditLimit) AS level\nFROM customers\nWHERE fn_lab_customer_level(creditLimit) = 'PLATINUM'\nORDER BY customerNumber;",
+      solution: "DELIMITER $$\nCREATE FUNCTION fn_lab_customer_level(p_credit DECIMAL(10,2))\nRETURNS VARCHAR(20)\nDETERMINISTIC NO SQL\nBEGIN\n    IF p_credit >= 100000 THEN\n        RETURN 'PLATINUM';\n    ELSEIF p_credit >= 50000 THEN\n        RETURN 'GOLD';\n    ELSE\n        RETURN 'SILVER';\n    END IF;\nEND$$\nDELIMITER ;\n\nSELECT customerNumber, customerName, fn_lab_customer_level(creditLimit) AS level\nFROM customers\nWHERE fn_lab_customer_level(creditLimit) = 'PLATINUM'\nORDER BY customerNumber;",
+      hint: "Dùng IF/ELSEIF/ELSE với RETURN bên trong hàm, rồi gọi fn_lab_customer_level(creditLimit) ở cả SELECT và WHERE.",
+      setupSql: "",
+      validate: (sql, sess, res) => {
+        const f = sess.getRoutine("fn_lab_customer_level");
+        if (!f || f.type !== "FUNCTION") return { pass: false, msg: "Chưa tìm thấy function fn_lab_customer_level." };
+        const tbl = getLastTable(res);
+        // PLATINUM (>= 100000): 114 (117300), 119 (118200), 124 (210500), 131 (114900)
+        if (!tbl || tbl.rows.length !== 4 || tbl.rows[0][0] !== 114 || tbl.rows[3][0] !== 131) {
+          return { pass: false, msg: "Truy vấn WHERE fn_lab_customer_level(creditLimit) = 'PLATINUM' phải trả về 4 khách: 114, 119, 124, 131." };
+        }
+        return { pass: true, msg: "Chính xác! Đã dùng Stored Function phân loại ở cả SELECT và WHERE." };
+      }
+    },
+    {
+      id: 20,
+      group: "Nhóm 5: Stored Functions & Metadata",
+      title: "Metadata (INFORMATION_SCHEMA.ROUTINES), SHOW CREATE & Dọn dẹp",
+      points: 3,
+      desc: "Sandbox đã có sẵn <code>sp_demo</code> và <code>fn_demo</code>. Hãy thực hiện đủ 3 bước: 1) Truy vấn <code>ROUTINE_NAME, ROUTINE_TYPE, IS_DETERMINISTIC</code> từ <code>INFORMATION_SCHEMA.ROUTINES</code> (<code>ROUTINE_SCHEMA = 'classicmodels'</code>, sắp theo <code>ROUTINE_NAME</code>); 2) Chạy <code>SHOW CREATE FUNCTION fn_demo;</code>; 3) Xóa sạch cả hai bằng <code>DROP PROCEDURE IF EXISTS sp_demo;</code> và <code>DROP FUNCTION IF EXISTS fn_demo;</code>.",
+      starterSql: "-- 1. Truy vấn INFORMATION_SCHEMA.ROUTINES\nSELECT ROUTINE_NAME, ROUTINE_TYPE, IS_DETERMINISTIC\nFROM INFORMATION_SCHEMA.ROUTINES\nWHERE ...\nORDER BY ROUTINE_NAME;\n\n-- 2. Xem DDL của fn_demo\nSHOW CREATE FUNCTION fn_demo;\n\n-- 3. Dọn dẹp sp_demo và fn_demo\nDROP PROCEDURE IF EXISTS sp_demo;\nDROP FUNCTION IF EXISTS fn_demo;",
+      solution: "SELECT ROUTINE_NAME, ROUTINE_TYPE, IS_DETERMINISTIC\nFROM INFORMATION_SCHEMA.ROUTINES\nWHERE ROUTINE_SCHEMA = 'classicmodels'\nORDER BY ROUTINE_NAME;\n\nSHOW CREATE FUNCTION fn_demo;\n\nDROP PROCEDURE IF EXISTS sp_demo;\nDROP FUNCTION IF EXISTS fn_demo;",
+      hint: "Chạy lần lượt SELECT ... FROM INFORMATION_SCHEMA.ROUTINES ..., SHOW CREATE FUNCTION fn_demo; và hai lệnh DROP ... IF EXISTS.",
       setupSql: "DELIMITER $$\nCREATE PROCEDURE sp_demo() BEGIN SELECT 1; END$$\nCREATE FUNCTION fn_demo(x INT) RETURNS INT DETERMINISTIC NO SQL BEGIN RETURN x * 2; END$$\nDELIMITER ;",
       validate: (sql, sess, res) => {
-        const tbl = getLastTable(res);
-        if (!tbl) return { pass: false, msg: "Chưa có kết quả SELECT." };
-        if (tbl.columns.map(c => c.toUpperCase()).join(",") !== "ROUTINE_NAME,ROUTINE_TYPE,IS_DETERMINISTIC") {
-          return { pass: false, msg: "Cần chọn đúng 3 cột: ROUTINE_NAME, ROUTINE_TYPE, IS_DETERMINISTIC." };
+        const infoTbl = res.find(r => r.type === "table" && r.columns.map(c => c.toUpperCase()).join(",") === "ROUTINE_NAME,ROUTINE_TYPE,IS_DETERMINISTIC");
+        if (!infoTbl || infoTbl.rows.length !== 2 || infoTbl.rows[0][0] !== "fn_demo" || infoTbl.rows[1][0] !== "sp_demo") {
+          return { pass: false, msg: "Cần truy vấn INFORMATION_SCHEMA.ROUTINES lấy đủ 2 routine (fn_demo, sp_demo) theo thứ tự ROUTINE_NAME." };
         }
-        if (tbl.rows.length !== 2 || tbl.rows[0][0] !== "fn_demo" || tbl.rows[1][0] !== "sp_demo") {
-          return { pass: false, msg: "Kết quả hoặc thứ tự sắp xếp chưa khớp." };
+        const showFn = res.find(r => r.type === "table" && r.columns.includes("Create Function") && r.rows.some(row => row[0] === "fn_demo"));
+        if (!showFn) return { pass: false, msg: "Thiếu kết quả SHOW CREATE FUNCTION fn_demo;" };
+        if (sess.getRoutine("sp_demo") || sess.getRoutine("fn_demo")) {
+          return { pass: false, msg: "Cần xóa sạch cả sp_demo và fn_demo bằng DROP PROCEDURE/FUNCTION IF EXISTS." };
         }
-        return { pass: true, msg: "Hoàn hảo! Bạn đã hoàn thành toàn bộ chuyên đề Stored Procedures & Functions." };
+        return { pass: true, msg: "Hoàn hảo! Bạn đã làm chủ trọn vẹn 20 bài thực hành Stored Procedures & Functions." };
       }
     }
   ];
 
   // =========================================================================
-  // 5. 10 QUIZ QUESTIONS
+  // 5. 10 QUIZ QUESTIONS (40 POINTS TOTAL = 4 PTS EACH)
   // =========================================================================
   const QUIZZES = [
     {
@@ -2214,10 +2783,21 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
   ];
 
   // =========================================================================
-  // 6. STATE, UI & CERTIFICATE
+  // 6. SIMULATORS, STATE, UI & CERTIFICATE
   // =========================================================================
-  const STORAGE_KEY = "dbms_mysql_stored_proc_lab_v1";
-  let state = { studentName: "", studentId: "", taskScores: {}, quizScores: {}, quizSelected: {}, activeTaskId: 1 };
+  const STORAGE_KEY = "dbms_mysql_stored_proc_lab_v2";
+  const LEGACY_STORAGE_KEY = "dbms_mysql_stored_proc_lab_v1";
+
+  let state = {
+    studentName: "",
+    studentId: "",
+    taskScores: {},
+    taskDrafts: {},
+    quizScores: {},
+    quizSelected: {},
+    activeTaskId: 1,
+    taskFilter: "all"
+  };
   let pgSession = null;
 
   const PRESETS = {
@@ -2247,10 +2827,11 @@ CREATE PROCEDURE sp_lab_classify_credit(IN p_cust INT, OUT p_tier VARCHAR(20))
 BEGIN
     DECLARE v_lim DECIMAL(10,2) DEFAULT 0;
     SELECT creditLimit INTO v_lim FROM customers WHERE customerNumber = p_cust;
-    IF v_lim >= 100000 THEN SET p_tier = 'PLATINUM';
-    ELSEIF v_lim >= 50000 THEN SET p_tier = 'GOLD';
-    ELSE SET p_tier = 'SILVER';
-    END IF;
+    CASE
+        WHEN v_lim >= 100000 THEN SET p_tier = 'PLATINUM';
+        WHEN v_lim >= 50000 THEN SET p_tier = 'GOLD';
+        ELSE SET p_tier = 'SILVER';
+    END CASE;
 END$$
 DELIMITER ;
 CALL sp_lab_classify_credit(124, @tier_124);
@@ -2259,20 +2840,26 @@ SELECT @tier_124, @tier_112;`,
 
     loops: `DROP PROCEDURE IF EXISTS sp_lab_loops_demo;
 DELIMITER $$
-CREATE PROCEDURE sp_lab_loops_demo(IN p_n INT, OUT p_sum INT, OUT p_fact BIGINT)
+CREATE PROCEDURE sp_lab_loops_demo(IN p_n INT, OUT p_sum_odd INT, OUT p_fact BIGINT)
 BEGIN
-    DECLARE i INT DEFAULT 1;
-    SET p_sum = 0;
+    DECLARE i INT DEFAULT 0;
+    DECLARE k INT DEFAULT 1;
+    SET p_sum_odd = 0;
     SET p_fact = 1;
-    WHILE i <= p_n DO
-        SET p_sum = p_sum + i;
-        SET p_fact = p_fact * i;
+    odd_lp: LOOP
         SET i = i + 1;
+        IF i > p_n THEN LEAVE odd_lp; END IF;
+        IF MOD(i, 2) = 0 THEN ITERATE odd_lp; END IF;
+        SET p_sum_odd = p_sum_odd + i;
+    END LOOP;
+    WHILE k <= p_n DO
+        SET p_fact = p_fact * k;
+        SET k = k + 1;
     END WHILE;
 END$$
 DELIMITER ;
-CALL sp_lab_loops_demo(5, @s5, @f5);
-SELECT @s5 AS sum1To5, @f5 AS factorial5;`,
+CALL sp_lab_loops_demo(5, @odd5, @fact5);
+SELECT @odd5 AS sumOdd1To5, @fact5 AS factorial5;`,
 
     cursor: `DROP PROCEDURE IF EXISTS sp_lab_cursor_order_total;
 DELIMITER $$
@@ -2319,8 +2906,82 @@ DELIMITER ;
 
 SELECT orderNumber, status, fn_lab_order_total(orderNumber) AS totalValue
 FROM orders ORDER BY orderNumber;
-SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
+SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`,
+
+    metadata: `-- 7. Quản trị Metadata & SHOW CREATE (hỗ trợ \\G)
+DROP PROCEDURE IF EXISTS sp_demo_meta;
+DROP FUNCTION IF EXISTS fn_demo_meta;
+
+DELIMITER $$
+CREATE PROCEDURE sp_demo_meta(IN p_country VARCHAR(50))
+COMMENT 'Liet ke khach hang theo quoc gia'
+BEGIN
+    SELECT customerNumber, customerName, city FROM customers WHERE country = p_country;
+END$$
+
+CREATE FUNCTION fn_demo_meta(p_price DECIMAL(10,2))
+RETURNS DECIMAL(10,2)
+DETERMINISTIC NO SQL
+BEGIN
+    RETURN ROUND(p_price * 0.9, 2);
+END$$
+DELIMITER ;
+
+SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';
+SHOW FUNCTION STATUS WHERE Db = 'classicmodels';
+SHOW CREATE PROCEDURE sp_demo_meta\\G
+SELECT ROUTINE_NAME, ROUTINE_TYPE, IS_DETERMINISTIC, SQL_DATA_ACCESS
+FROM INFORMATION_SCHEMA.ROUTINES
+WHERE ROUTINE_SCHEMA = 'classicmodels'
+ORDER BY ROUTINE_NAME;`
   };
+
+  function renderParamSim(mode) {
+    const out = document.getElementById("paramSimOut");
+    if (mode === "in") {
+      out.innerHTML = `
+        <div style="margin-bottom:5px;"><span class="badge badge-blue">IN: Chỉ truyền vào (Mặc định)</span></div>
+        <div><strong>1) Truyền vào:</strong> <code>CALL demo_in(@x);</code> (hoặc truyền hằng số <code>CALL demo_in(100);</code>).</div>
+        <div style="margin-top:4px;"><strong>2) Bên trong Procedure:</strong> <code>p</code> nhận bản sao giá trị <code>100</code>. Nếu chạy <code>SET p = p + 50;</code> thì chỉ đổi <code>p</code> cục bộ.</div>
+        <div style="margin-top:4px;color:var(--primary);"><strong>3) Sau CALL:</strong> Giá trị <code>@x</code> bên ngoài vẫn nguyên là <code>100</code>.</div>
+      `;
+    } else if (mode === "out") {
+      out.innerHTML = `
+        <div style="margin-bottom:5px;"><span class="badge badge-amber">OUT: Chỉ trả kết quả ra</span></div>
+        <div><strong>1) Truyền vào:</strong> <code>CALL demo_out(@x);</code> (bắt buộc truyền biến <code>@var</code>).</div>
+        <div style="margin-top:4px;"><strong>2) Bên trong Procedure:</strong> Giá trị ban đầu của <code>@x</code> bị <strong>bỏ qua</strong>, <code>p</code> khởi đầu là <code>NULL</code>. Gán <code>SET p = 250;</code>.</div>
+        <div style="margin-top:4px;color:var(--green);"><strong>3) Sau CALL:</strong> Giá trị <code>@x</code> bên ngoài nhận giá trị mới <code>250</code>.</div>
+      `;
+    } else {
+      out.innerHTML = `
+        <div style="margin-bottom:5px;"><span class="badge badge-green">INOUT: Vừa đọc vào vừa trả ra</span></div>
+        <div><strong>1) Truyền vào:</strong> <code>CALL demo_inout(@x);</code> (bắt buộc truyền biến <code>@var</code>).</div>
+        <div style="margin-top:4px;"><strong>2) Bên trong Procedure:</strong> <code>p</code> nhận giá trị ban đầu <code>100</code> từ <code>@x</code>. Sau <code>SET p = p + 50;</code> thì <code>p = 150</code>.</div>
+        <div style="margin-top:4px;color:var(--green);"><strong>3) Sau CALL:</strong> Giá trị <code>@x</code> bên ngoài được cập nhật thành <code>150</code>.</div>
+      `;
+    }
+  }
+
+  function renderLoopSim(mode) {
+    const out = document.getElementById("loopSimOut");
+    if (mode === "while") {
+      out.innerHTML = `
+        <div style="margin-bottom:5px;"><span class="badge badge-blue">Pre-test Loop: Chạy 0 lần</span></div>
+        <div class="callout callout-info" style="margin:4px 0 0;">
+          <strong>WHILE i &lt;= 0 DO ... END WHILE:</strong><br>
+          Kiểm tra điều kiện <em>trước</em> khi vào thân: <code>1 &lt;= 0</code> là <strong>FALSE</strong> ngay từ đầu → thân vòng lặp chạy <strong>0 lần</strong>!
+        </div>
+      `;
+    } else {
+      out.innerHTML = `
+        <div style="margin-bottom:5px;"><span class="badge badge-amber">Post-test Loop: Chạy tối thiểu 1 lần</span></div>
+        <div class="callout callout-warn" style="margin:4px 0 0;">
+          <strong>REPEAT ... UNTIL i &gt; 0 END REPEAT:</strong><br>
+          Thực thi thân vòng lặp <em>trước</em> rồi mới kiểm tra điều kiện dừng <code>UNTIL</code> ở cuối → thân vòng lặp luôn chạy <strong>ít nhất 1 lần</strong> dù điều kiện ban đầu đã đúng!
+        </div>
+      `;
+    }
+  }
 
   async function initEngine() {
     const badge = document.getElementById("engineBadge");
@@ -2384,27 +3045,69 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
 
     document.getElementById("panelTables").innerHTML = `
       <div class="table-scroll" style="margin:0;">
-        <table class="data-table">
-          <thead><tr><th>Bảng</th><th>Các cột chính</th></tr></thead>
-          <tbody>${BASE_TABLES.map(t => `<tr><td><strong>${t.name}</strong></td><td style="white-space:normal;font-size:11.5px;color:var(--muted);">${t.cols.join(", ")}</td></tr>`).join("")}</tbody>
+        <table class="data-table wrap-cells">
+          <thead><tr><th>Bảng</th><th>Các cột (PK: <u>gạch chân</u>)</th><th>Xem</th></tr></thead>
+          <tbody>${BASE_TABLES.map(t => `<tr><td><strong>${t.name}</strong></td><td style="font-size:11.5px;color:var(--muted);">${t.cols.map(c => t.pk.includes(c) ? `<u><b>${c}</b></u>` : c).join(", ")}</td><td><button type="button" class="btn btn-secondary btn-sm quick-sel-tbl" data-t="${t.name}">Xem</button></td></tr>`).join("")}</tbody>
         </table>
       </div>
     `;
+    document.getElementById("panelTables").querySelectorAll(".quick-sel-tbl").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!pgSession || !pgSession.db) return;
+        try {
+          const res = pgSession.executeAll(`SELECT * FROM ${btn.dataset.t} LIMIT 8;`);
+          document.getElementById("catalogQuickPreview").innerHTML = renderResultHtml(res);
+        } catch (e) {
+          document.getElementById("catalogQuickPreview").innerHTML = `<div class="stmt-msg err">${escapeHtml(e.message)}</div>`;
+        }
+      });
+    });
+  }
+
+  function renderPracticeSchemaGrid() {
+    document.getElementById("practiceSchemaGrid").innerHTML = BASE_TABLES.map(t => `
+      <div class="schema-mini-card">
+        <strong>${t.name}</strong> <span style="color:var(--muted);">(${t.desc})</span>
+        <div class="cols">${t.cols.map(c => t.pk.includes(c) ? `<u><b>${c}</b></u>` : (t.required.includes(c) ? `<b>${c}</b>` : c)).join(", ")}</div>
+      </div>
+    `).join("") + `<div style="grid-column:1/-1;font-size:11.5px;color:var(--muted);">Ghi chú: <u><b>gạch chân</b></u> = Primary Key, <b>in đậm</b> = cột NOT NULL bắt buộc.</div>`;
   }
 
   function renderTaskNav() {
     const sb = document.getElementById("taskSidebarList");
     const sel = document.getElementById("taskSelector");
-    sb.innerHTML = TASKS.map(t => {
-      const solved = (state.taskScores[t.id] || 0) === t.points;
-      const active = t.id === state.activeTaskId;
-      return `
-        <button type="button" class="task-pill ${active ? "active" : ""} ${solved ? "solved" : ""}" data-tid="${t.id}">
-          <span>${solved ? "✓" : "○"} Bài ${t.id}: ${escapeHtml(t.title)}</span>
-          <span class="badge ${solved ? "badge-green" : "badge-blue"}">${state.taskScores[t.id] || 0}/${t.points}</span>
-        </button>
-      `;
-    }).join("");
+
+    const groups = [];
+    TASKS.forEach(t => {
+      let g = groups.find(x => x.name === t.group);
+      if (!g) { g = { name: t.group, items: [] }; groups.push(g); }
+      g.items.push(t);
+    });
+
+    let html = "";
+    groups.forEach(g => {
+      const solvedInGroup = g.items.filter(t => (state.taskScores[t.id] || 0) === t.points).length;
+      const filtered = g.items.filter(t => {
+        const solved = (state.taskScores[t.id] || 0) === t.points;
+        if (state.taskFilter === "done") return solved;
+        if (state.taskFilter === "todo") return !solved;
+        return true;
+      });
+      if (filtered.length === 0) return;
+      html += `<div class="task-group-hdr"><span>${escapeHtml(g.name)}</span><span>${solvedInGroup}/${g.items.length}</span></div>`;
+      html += filtered.map(t => {
+        const solved = (state.taskScores[t.id] || 0) === t.points;
+        const active = t.id === state.activeTaskId;
+        return `
+          <button type="button" class="task-pill ${active ? "active" : ""} ${solved ? "solved" : ""}" data-tid="${t.id}">
+            <span>${solved ? "✓" : "○"} Bài ${t.id}: ${escapeHtml(t.title)}</span>
+            <span class="badge ${solved ? "badge-green" : "badge-blue"}">${state.taskScores[t.id] || 0}/${t.points}</span>
+          </button>
+        `;
+      }).join("");
+    });
+
+    sb.innerHTML = html || '<div style="padding:12px;font-size:13px;color:var(--muted);">Không có bài tập nào khớp bộ lọc.</div>';
     sb.querySelectorAll(".task-pill").forEach(b => b.addEventListener("click", () => loadTask(parseInt(b.dataset.tid, 10))));
     sel.innerHTML = TASKS.map(t => `<option value="${t.id}">${(state.taskScores[t.id] || 0) === t.points ? "✓ " : ""}Bài ${t.id}: ${t.title} (${state.taskScores[t.id] || 0}/${t.points}đ)</option>`).join("");
     sel.value = state.activeTaskId;
@@ -2414,31 +3117,55 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
     const t = TASKS.find(x => x.id === id);
     if (!t) return;
     state.activeTaskId = id;
+    saveState();
     renderTaskNav();
     document.getElementById("taskGroupBadge").textContent = t.group;
+    document.getElementById("taskPreloadInfo").textContent = t.setupSql ? "⚡ Sandbox có routine tiền đề sẵn" : "Sandbox sạch classicmodels";
     document.getElementById("taskTitle").textContent = `Bài ${t.id}: ${t.title}`;
     document.getElementById("taskDesc").innerHTML = t.desc;
-    document.getElementById("taskSqlInput").value = `-- Bài ${t.id}: ${t.title}\n`;
+    const draft = state.taskDrafts[t.id];
+    document.getElementById("taskSqlInput").value = (draft !== undefined && draft !== "") ? draft : t.starterSql;
+
     const sc = state.taskScores[t.id] || 0;
     const b = document.getElementById("taskScoreBadge");
     b.textContent = `${sc} / ${t.points}đ`;
     b.className = sc === t.points ? "badge badge-green" : "badge badge-blue";
+    document.getElementById("prevTaskBtn").disabled = t.id <= 1;
+    document.getElementById("nextTaskBtn").disabled = t.id >= TASKS.length;
     document.getElementById("taskHintBox").style.display = "none";
+    document.getElementById("taskSolutionBox").style.display = "none";
     document.getElementById("taskFeedback").style.display = "none";
+    document.getElementById("sandboxRoutinesSummary").textContent = "";
     document.getElementById("taskOutputBox").innerHTML = "Viết câu lệnh SQL và nhấn <strong>▶ Chạy thử</strong> hoặc <strong>✔ Chấm bài</strong>.";
   }
 
   function runTaskInSandbox(grade) {
     const t = TASKS.find(x => x.id === state.activeTaskId);
-    if (!t || !SQL_WASM) return;
+    if (!t) return;
+    if (!SQL_WASM) {
+      document.getElementById("taskFeedback").style.display = "block";
+      document.getElementById("taskFeedback").className = "task-status fail";
+      document.getElementById("taskFeedback").textContent = "Engine SQLite WASM chưa sẵn sàng.";
+      return;
+    }
     const sql = document.getElementById("taskSqlInput").value;
+    state.taskDrafts[t.id] = sql;
+    saveState();
+
     const fb = document.getElementById("taskFeedback");
     const outBox = document.getElementById("taskOutputBox");
+    const sbSummary = document.getElementById("sandboxRoutinesSummary");
     const sb = new RoutineLabSession();
     try {
       if (t.setupSql) sb.executeAll(t.setupSql);
       const res = sb.executeAll(sql);
       outBox.innerHTML = renderResultHtml(res);
+
+      const sbRoutines = Object.values(sb.routines);
+      sbSummary.textContent = sbRoutines.length
+        ? `Routines trong sandbox: ${sbRoutines.map(r => `${r.name} (${r.type})`).join(", ")}`
+        : "Chưa có routine nào trong sandbox";
+
       if (grade) {
         const v = t.validate(sql, sb, res);
         fb.style.display = "block";
@@ -2478,6 +3205,9 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
 
   function renderQuizzes() {
     const c = document.getElementById("quizContainer");
+    const answered = Object.keys(state.quizSelected).length;
+    document.getElementById("quizAnsweredSummary").textContent = `Đã trả lời: ${answered} / ${QUIZZES.length} câu`;
+
     c.innerHTML = QUIZZES.map((q, idx) => {
       const sc = state.quizScores[q.id] || 0;
       const sel = state.quizSelected[q.id];
@@ -2521,15 +3251,17 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
   function calcScores() {
     const sqlScore = TASKS.reduce((s, t) => s + (state.taskScores[t.id] || 0), 0);
     const quizScore = QUIZZES.reduce((s, q) => s + (state.quizScores[q.id] || 0), 0);
-    return { sqlScore, quizScore, grandTotal: sqlScore + quizScore };
+    const solvedTasks = TASKS.filter(t => (state.taskScores[t.id] || 0) === t.points).length;
+    return { sqlScore, quizScore, grandTotal: sqlScore + quizScore, solvedTasks };
   }
 
   function updateScoreUI() {
-    const { sqlScore, quizScore, grandTotal } = calcScores();
+    const { sqlScore, quizScore, grandTotal, solvedTasks } = calcScores();
     document.getElementById("navScoreDisplay").textContent = `${grandTotal} / 100`;
     document.getElementById("navScorePill").className = grandTotal >= 80 ? "score-badge-nav done" : "score-badge-nav";
     document.getElementById("progressBarFill").style.width = `${grandTotal}%`;
     document.getElementById("taskTotalBadge").textContent = `${sqlScore} / 60đ`;
+    document.getElementById("taskSolvedCountBadge").textContent = `${solvedTasks} / ${TASKS.length} bài đạt`;
     document.getElementById("quizTotalBadge").textContent = `Trắc nghiệm: ${quizScore} / 40đ`;
     document.getElementById("certSqlScore").textContent = `${sqlScore} / 60`;
     document.getElementById("certQuizScore").textContent = `${quizScore} / 40`;
@@ -2546,6 +3278,14 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) state = { ...state, ...JSON.parse(raw) };
+      else {
+        const oldRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (oldRaw) {
+          const oldState = JSON.parse(oldRaw);
+          state.studentName = oldState.studentName || "";
+          state.studentId = oldState.studentId || "";
+        }
+      }
       document.getElementById("studentName").value = state.studentName || "";
       document.getElementById("studentId").value = state.studentId || "";
     } catch (e) {}
@@ -2557,7 +3297,7 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
     const { grandTotal } = calcScores();
     let csv = "STT,Danh mục,Nội dung,Điểm đạt,Điểm tối đa\n";
     TASKS.forEach((t, i) => { csv += `${i + 1},Thực hành Stored Routine,"Bài ${t.id}: ${t.title.replace(/"/g, '""')}",${state.taskScores[t.id] || 0},${t.points}\n`; });
-    QUIZZES.forEach((q, i) => { csv += `${i + 16},Trắc nghiệm,"Câu ${i + 1}: ${q.q.replace(/"/g, '""')}",${state.quizScores[q.id] || 0},4\n`; });
+    QUIZZES.forEach((q, i) => { csv += `${i + TASKS.length + 1},Trắc nghiệm,"Câu ${i + 1}: ${q.q.replace(/"/g, '""')}",${state.quizScores[q.id] || 0},4\n`; });
     csv += `\nTỔNG KẾT,,${name} (${id}),${grandTotal},100\n`;
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
@@ -2569,7 +3309,7 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
   function generateCertPng() {
     const name = (document.getElementById("studentName").value || "HỌC VIÊN DBMS").trim().toUpperCase();
     const id = (document.getElementById("studentId").value || "STUDENT-ID").trim().toUpperCase();
-    const { sqlScore, quizScore, grandTotal } = calcScores();
+    const { sqlScore, quizScore, grandTotal, solvedTasks } = calcScores();
     const canvas = document.getElementById("certCanvas");
     canvas.style.display = "block";
     const ctx = canvas.getContext("2d");
@@ -2577,32 +3317,86 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     const w = 1200, h = 750;
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, "#ffffff"); grad.addColorStop(1, "#f8fafc");
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#312e81"; ctx.lineWidth = 14; ctx.strokeRect(20, 20, w - 40, h - 40);
-    ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 3; ctx.strokeRect(34, 34, w - 68, h - 68);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(1, "#f8fafc");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = "#312e81";
+    ctx.lineWidth = 14;
+    ctx.strokeRect(20, 20, w - 40, h - 40);
+
+    ctx.strokeStyle = "#1d4ed8";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(34, 34, w - 68, h - 68);
+
+    [[48, 48], [w - 48, 48], [48, h - 48], [w - 48, h - 48]].forEach(([cx, cy]) => {
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
     ctx.textAlign = "center";
-    ctx.fillStyle = "#312e81"; ctx.font = "bold 22px system-ui, sans-serif";
+    ctx.fillStyle = "#312e81";
+    ctx.font = "bold 22px system-ui, sans-serif";
     ctx.fillText("HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU • MYSQL PROGRAMMABILITY", w / 2, 95);
-    ctx.fillStyle = "#d97706"; ctx.font = "bold 15px system-ui, sans-serif";
+
+    ctx.fillStyle = "#d97706";
+    ctx.font = "bold 15px system-ui, sans-serif";
     ctx.fillText("CHỨNG NHẬN HOÀN THÀNH LAB TƯƠNG TÁC TỰ CHẤM", w / 2, 130);
-    ctx.fillStyle = "#0f172a"; ctx.font = "900 40px system-ui, sans-serif";
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 40px system-ui, sans-serif";
     ctx.fillText("STORED PROCEDURES & FUNCTIONS LAB", w / 2, 195);
-    ctx.fillStyle = "#64748b"; ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Xác nhận học viên đã hoàn thành thực hành Procedures, Loops, Cursors, Prepared Statements & Functions:", w / 2, 245);
-    ctx.fillStyle = "#1d4ed8"; ctx.font = "bold 38px system-ui, sans-serif"; ctx.fillText(name, w / 2, 315);
-    ctx.fillStyle = "#334155"; ctx.font = "bold 19px system-ui, sans-serif"; ctx.fillText(`MÃ SỐ SINH VIÊN: ${id}`, w / 2, 355);
-    ctx.fillStyle = grandTotal >= 80 ? "#15803d" : "#1d4ed8"; ctx.font = "bold 28px system-ui, sans-serif";
+
+    ctx.fillStyle = "#64748b";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Xác nhận học viên đã hoàn thành 20 bài thực hành Procedures, Loops, Cursors, Prepared Statements & Functions:", w / 2, 245);
+
+    ctx.fillStyle = "#1d4ed8";
+    ctx.font = "bold 38px system-ui, sans-serif";
+    ctx.fillText(name, w / 2, 315);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "bold 19px system-ui, sans-serif";
+    ctx.fillText(`MÃ SỐ SINH VIÊN: ${id}`, w / 2, 355);
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 260, 385);
+    ctx.lineTo(w / 2 + 260, 385);
+    ctx.stroke();
+
+    ctx.fillStyle = grandTotal >= 80 ? "#15803d" : "#1d4ed8";
+    ctx.font = "bold 28px system-ui, sans-serif";
     ctx.fillText(`TỔNG ĐIỂM: ${grandTotal} / 100 (${grandTotal}%)`, w / 2, 432);
-    ctx.fillStyle = "#475569"; ctx.font = "17px system-ui, sans-serif";
-    ctx.fillText(`Thực hành SQL: ${sqlScore}/60 điểm   •   Trắc nghiệm: ${quizScore}/40 điểm`, w / 2, 468);
-    const hash = "SP-" + Math.random().toString(36).substring(2, 8).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
-    ctx.textAlign = "left"; ctx.font = "15px system-ui, sans-serif";
-    ctx.fillText(`Ngày cấp: ${new Date().toLocaleDateString("vi-VN")}`, 100, 575);
-    ctx.fillText(`Mã xác thực: ${hash}`, 100, 605);
-    ctx.textAlign = "right"; ctx.fillStyle = "#312e81"; ctx.font = "bold 16px system-ui, sans-serif";
-    ctx.fillText("DBMS COURSE LAB SYSTEM", w - 100, 575);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "17px system-ui, sans-serif";
+    ctx.fillText(`Thực hành SQL: ${sqlScore}/60đ (${solvedTasks}/${TASKS.length} bài)   •   Trắc nghiệm lý thuyết: ${quizScore}/40đ`, w / 2, 468);
+
+    const dateStr = new Date().toLocaleDateString("vi-VN", { year: "numeric", month: "long", day: "numeric" });
+    const hash = "SP2-" + Math.random().toString(36).substring(2, 8).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#475569";
+    ctx.font = "15px system-ui, sans-serif";
+    ctx.fillText(`Ngày cấp: ${dateStr}`, 100, 565);
+    ctx.fillText(`Mã xác thực: ${hash}`, 100, 593);
+    ctx.fillText(`Môi trường: Dual-Engine SQLite WASM + MySQL Routine Interpreter`, 100, 621);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#312e81";
+    ctx.font = "bold 16px system-ui, sans-serif";
+    ctx.fillText("DBMS COURSE LAB SYSTEM", w - 100, 565);
+
+    ctx.fillStyle = "#1d4ed8";
+    ctx.font = "italic bold 22px Georgia, serif";
+    ctx.fillText("Verified Auto-Grading Lab", w - 100, 610);
     ctx.restore();
+
     setTimeout(() => {
       const a = document.createElement("a");
       a.download = `Chung_Nhan_Stored_Procedures_${id.replace(/\s+/g, "_")}.png`;
@@ -2611,7 +3405,52 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
     }, 80);
   }
 
+  function setupScrollSpy() {
+    const sections = document.querySelectorAll("main section[id]");
+    const navBtns = document.querySelectorAll(".nav-btn");
+    if (!("IntersectionObserver" in window)) return;
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute("id");
+          navBtns.forEach(btn => {
+            btn.classList.toggle("active", btn.getAttribute("href") === `#${id}`);
+          });
+        }
+      });
+    }, { rootMargin: "-25% 0px -65% 0px", threshold: 0 });
+    sections.forEach(s => obs.observe(s));
+  }
+
   function setupEvents() {
+    document.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const pre = document.getElementById(btn.dataset.copy);
+        if (!pre) return;
+        navigator.clipboard?.writeText(pre.textContent).then(() => {
+          const prev = btn.textContent;
+          btn.textContent = "Đã chép ✓";
+          setTimeout(() => { btn.textContent = prev; }, 1400);
+        });
+      });
+    });
+
+    document.querySelectorAll("[data-param-sim]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-param-sim]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderParamSim(btn.dataset.paramSim);
+      });
+    });
+
+    document.querySelectorAll("[data-loop-sim]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-loop-sim]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderLoopSim(btn.dataset.loopSim);
+      });
+    });
+
     const tabs = [["tabRoutinesBtn", "panelRoutines"], ["tabVarsBtn", "panelVars"], ["tabTablesBtn", "panelTables"]];
     tabs.forEach(([bId, pId]) => {
       document.getElementById(bId).addEventListener("click", () => {
@@ -2635,6 +3474,10 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
       }
       renderCatalog();
     });
+    document.getElementById("btnPlaygroundClear").addEventListener("click", () => {
+      document.getElementById("playgroundSql").value = "";
+      document.getElementById("playgroundSql").focus();
+    });
     document.getElementById("btnPlaygroundReset").addEventListener("click", () => {
       if (pgSession) {
         pgSession.reset();
@@ -2644,9 +3487,29 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
       }
     });
 
+    document.querySelectorAll("[data-task-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-task-filter]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.taskFilter = btn.dataset.taskFilter;
+        renderTaskNav();
+      });
+    });
+
+    document.getElementById("btnNextUnsolved").addEventListener("click", () => {
+      const nextTodo = TASKS.find(t => (state.taskScores[t.id] || 0) < t.points);
+      if (nextTodo) loadTask(nextTodo.id);
+      else alert("🎉 Bạn đã hoàn thành xuất sắc tất cả 20 bài tập Stored Procedures & Functions!");
+    });
+
     document.getElementById("taskSelector").addEventListener("change", e => loadTask(parseInt(e.target.value, 10)));
     document.getElementById("prevTaskBtn").addEventListener("click", () => { if (state.activeTaskId > 1) loadTask(state.activeTaskId - 1); });
     document.getElementById("nextTaskBtn").addEventListener("click", () => { if (state.activeTaskId < TASKS.length) loadTask(state.activeTaskId + 1); });
+    document.getElementById("taskSqlInput").addEventListener("input", e => {
+      state.taskDrafts[state.activeTaskId] = e.target.value;
+      saveState();
+    });
+
     document.getElementById("runTaskBtn").addEventListener("click", () => runTaskInSandbox(false));
     document.getElementById("checkTaskBtn").addEventListener("click", () => runTaskInSandbox(true));
     document.getElementById("hintTaskBtn").addEventListener("click", () => {
@@ -2654,12 +3517,35 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
       const box = document.getElementById("taskHintBox");
       if (box.style.display === "none") {
         box.style.display = "block";
-        box.innerHTML = `<strong>💡 Gợi ý:</strong> ${escapeHtml(t.hint)}<pre class="codebox">${escapeHtml(t.solution)}</pre>`;
+        box.innerHTML = `<strong>💡 Gợi ý hướng làm:</strong> ${escapeHtml(t.hint)}`;
+      } else box.style.display = "none";
+    });
+    document.getElementById("solTaskBtn").addEventListener("click", () => {
+      const t = TASKS.find(x => x.id === state.activeTaskId);
+      const box = document.getElementById("taskSolutionBox");
+      if (box.style.display === "none") {
+        box.style.display = "block";
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+            <strong>🔑 Đáp án tham khảo (Bài ${t.id}):</strong>
+            <button type="button" class="btn btn-secondary btn-sm" id="loadSolBtn">📋 Nạp vào Editor</button>
+          </div>
+          <pre class="codebox">${escapeHtml(t.solution)}</pre>
+        `;
+        document.getElementById("loadSolBtn").addEventListener("click", () => {
+          document.getElementById("taskSqlInput").value = t.solution;
+          state.taskDrafts[t.id] = t.solution;
+          saveState();
+        });
       } else box.style.display = "none";
     });
     document.getElementById("resetTaskBtn").addEventListener("click", () => {
       const t = TASKS.find(x => x.id === state.activeTaskId);
-      if (t) document.getElementById("taskSqlInput").value = `-- Bài ${t.id}: ${t.title}\n`;
+      if (t) {
+        delete state.taskDrafts[t.id];
+        saveState();
+        document.getElementById("taskSqlInput").value = t.starterSql;
+      }
     });
 
     document.getElementById("studentName").addEventListener("input", saveState);
@@ -2668,7 +3554,7 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
     document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
     document.getElementById("resetAllProgressBtn").addEventListener("click", () => {
       if (confirm("Xóa toàn bộ điểm và tiến độ làm bài?")) {
-        state.taskScores = {}; state.quizScores = {}; state.quizSelected = {};
+        state.taskScores = {}; state.taskDrafts = {}; state.quizScores = {}; state.quizSelected = {};
         saveState(); updateScoreUI(); loadTask(1); renderQuizzes();
       }
     });
@@ -2683,10 +3569,14 @@ SHOW FUNCTION STATUS WHERE Db = 'classicmodels';`
 
   window.addEventListener("DOMContentLoaded", () => {
     loadState();
+    renderParamSim("in");
+    renderLoopSim("while");
+    renderPracticeSchemaGrid();
     loadTask(state.activeTaskId || 1);
     renderQuizzes();
     updateScoreUI();
     setupEvents();
+    setupScrollSpy();
     initEngine();
   });
 })();
