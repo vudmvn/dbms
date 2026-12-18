@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thực hành MySQL Views: Tạo, Thuật toán, Updatable View &amp; WITH CHECK OPTION | DBMS</title>
-<meta name="description" content="Lab tương tác tự chấm cho chuyên đề Views trong MySQL: CREATE VIEW, CREATE OR REPLACE VIEW, ALTER VIEW, ALGORITHM (MERGE/TEMPTABLE/UNDEFINED), Updatable &amp; Insertable View, WITH CHECK OPTION (LOCAL/CASCADED), INFORMATION_SCHEMA.VIEWS, SHOW CREATE VIEW, RENAME TABLE và DROP VIEW.">
+<meta name="description" content="Lab thực hành tương tác cho chuyên đề Views trong MySQL: CREATE VIEW, CREATE OR REPLACE VIEW, ALTER VIEW, ALGORITHM (MERGE/TEMPTABLE/UNDEFINED), Updatable &amp; Insertable View, WITH CHECK OPTION (LOCAL/CASCADED), INFORMATION_SCHEMA.VIEWS, SHOW CREATE VIEW, RENAME TABLE và DROP VIEW.">
 <link rel="icon" href="../../../../favicon.ico" type="image/x-icon">
 <style>
 :root {
@@ -894,7 +894,7 @@ details.schema-drawer summary {
       Môi trường lab SQL tương tác trên CSDL mẫu <code>classicmodels</code>: thực hành trực tiếp <code>CREATE [OR REPLACE] VIEW</code>, <code>ALTER VIEW</code>, thuật toán <code>MERGE</code> / <code>TEMPTABLE</code>, cập nhật &amp; chèn/xóa qua view trong <code>TRANSACTION</code>, kiểm chứng chặn lỗi <code>ERROR 1369</code> với <code>LOCAL</code> / <code>CASCADED CHECK OPTION</code>, và quản trị metadata qua <code>INFORMATION_SCHEMA.VIEWS</code>.
     </p>
     <div class="hero-chips">
-      <span class="hero-chip">🎯 20 Bài tập SQL tự chấm (60đ)</span>
+      <span class="hero-chip">🎯 20 Bài tập SQL thực hành (60đ)</span>
       <span class="hero-chip">💡 10 Câu trắc nghiệm lý thuyết (40đ)</span>
       <span class="hero-chip">🧪 Mô phỏng MERGE / TEMPTABLE &amp; CHECK OPTION</span>
       <span class="hero-chip">🏆 Xuất bảng điểm CSV &amp; Chứng nhận</span>
@@ -909,7 +909,7 @@ details.schema-drawer summary {
         <a class="nav-btn active" href="#overview">1. Khái niệm &amp; Algorithm</a>
         <a class="nav-btn" href="#updatable">2. Updatable &amp; CHECK OPTION</a>
         <a class="nav-btn" href="#playground">3. View Playground &amp; Catalog</a>
-        <a class="nav-btn" href="#practice">4. Bài tập Tự chấm (20 Bài)</a>
+        <a class="nav-btn" href="#practice">4. Bài tập Thực hành (20 Bài)</a>
         <a class="nav-btn" href="#quizzes">5. Trắc nghiệm (10 Câu)</a>
         <a class="nav-btn" href="#certificate">6. Điểm &amp; Chứng nhận</a>
       </nav>
@@ -1166,7 +1166,7 @@ SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';</textarea>
 
   <!-- SECTION 4: 20 SELF-GRADING SQL TASKS -->
   <section id="practice">
-    <h2>4. Hệ thống 20 Bài tập SQL View Tự chấm (60 điểm)</h2>
+    <h2>4. Hệ thống 20 Bài tập SQL View Thực hành (60 điểm)</h2>
     <p class="section-desc">Mỗi bài chạy trong <strong>sandbox độc lập</strong> đã nạp sẵn các bảng <code>classicmodels</code> (và view tiền đề nếu bài yêu cầu xây dựng tiếp). Bản nháp của bạn được tự động lưu theo từng bài.</p>
 
     <div class="practice-summary-bar">
@@ -4109,7 +4109,7 @@ WHERE country = 'USA' AND creditLimit &gt; 50000;</pre>
 
     ctx.fillStyle = "#d97706";
     ctx.font = "bold 15px system-ui, sans-serif";
-    ctx.fillText("CHỨNG NHẬN HOÀN THÀNH LAB TƯƠNG TÁC TỰ CHẤM", w / 2, 130);
+    ctx.fillText("CHỨNG NHẬN HOÀN THÀNH LAB THỰC HÀNH", w / 2, 130);
 
     ctx.fillStyle = "#0f172a";
     ctx.font = "900 42px system-ui, sans-serif";

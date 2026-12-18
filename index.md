@@ -97,7 +97,7 @@ Tài liệu học tập về hệ quản trị cơ sở dữ liệu và MySQL.
 
 ## Introduction
 
-Phần này trình bày các khái niệm nền tảng của DBMS, nhu cầu sử dụng DBMS và các kiến trúc cơ sở dữ liệu thường gặp trong hệ thống thực tế. Trải nghiệm hệ thống học tập có khóa chặng và tự chấm điểm tại [Trung tâm Bài học Tương tác Nhập môn DBMS](lectures/introduction/introduction.html).
+Phần này trình bày các khái niệm nền tảng của DBMS, nhu cầu sử dụng DBMS và các kiến trúc cơ sở dữ liệu thường gặp trong hệ thống thực tế. Trải nghiệm hệ thống học tập tương tác có khóa chặng tại [Trung tâm Bài học Tương tác Nhập môn DBMS](lectures/introduction/introduction.html).
 
 | Bài học | Bài giảng Markdown | Bản Web Tương tác (HTML) | Slides PDF | Ghi chú |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ Phần này trình bày các khái niệm nền tảng của DBMS, nhu cầu s�
 
 ## Entity Relationship Model
 
-Phần này trình bày mô hình ER ở mức khái niệm, dùng thực thể, thuộc tính và mối quan hệ để biểu diễn dữ liệu trong bài toán thực tế. Trải nghiệm hệ thống học tập có khóa chặng và tự chấm điểm tại [Trung tâm Bài học Tương tác ER & EER Model](lectures/entity-relationship-model/entity-relationship-model.html).
+Phần này trình bày mô hình ER ở mức khái niệm, dùng thực thể, thuộc tính và mối quan hệ để biểu diễn dữ liệu trong bài toán thực tế. Trải nghiệm hệ thống học tập tương tác có khóa chặng tại [Trung tâm Bài học Tương tác ER & EER Model](lectures/entity-relationship-model/entity-relationship-model.html).
 
 | Bài học | Bài giảng Markdown | Bản Web Tương tác (HTML) | Slides PDF | Ghi chú |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ Phần này trình bày mô hình ER ở mức khái niệm, dùng thực thể,
 
 ## Relational Model and Functional Dependencies
 
-Phần này trình bày cách tổ chức dữ liệu theo bảng quan hệ, các loại khóa, phụ thuộc hàm và vai trò của chúng trong thiết kế lược đồ. Trải nghiệm hệ thống học tập có khóa chặng và tự chấm điểm tại [Trung tâm Bài học Tương tác Mô hình Quan hệ & Phụ thuộc Hàm](lectures/relational-model-and-functional-dependencies/relational-model-and-functional-dependencies.html).
+Phần này trình bày cách tổ chức dữ liệu theo bảng quan hệ, các loại khóa, phụ thuộc hàm và vai trò của chúng trong thiết kế lược đồ. Trải nghiệm hệ thống học tập tương tác có khóa chặng tại [Trung tâm Bài học Tương tác Mô hình Quan hệ & Phụ thuộc Hàm](lectures/relational-model-and-functional-dependencies/relational-model-and-functional-dependencies.html).
 
 | Bài học | Bài giảng Markdown | Bản Web Tương tác (HTML) | Slides PDF | Ghi chú |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ Phần này trình bày cách tổ chức dữ liệu theo bảng quan hệ, cá
 
 ## Normalization
 
-Phần này trình bày chuẩn hóa dữ liệu, các dạng chuẩn và cách giảm dư thừa để cải thiện tính nhất quán của thiết kế cơ sở dữ liệu. Trải nghiệm hệ thống học tập có khóa chặng và tự chấm điểm tại [Trung tâm Bài học Tương tác Chuẩn hóa Dữ liệu (Normalization Hub)](lectures/normalization/normalization.html).
+Phần này trình bày chuẩn hóa dữ liệu, các dạng chuẩn và cách giảm dư thừa để cải thiện tính nhất quán của thiết kế cơ sở dữ liệu. Trải nghiệm hệ thống học tập tương tác có khóa chặng tại [Trung tâm Bài học Tương tác Chuẩn hóa Dữ liệu (Normalization Hub)](lectures/normalization/normalization.html).
 
 | Bài học | Bài giảng Markdown | Bản Web Tương tác (HTML) | Slides PDF | Ghi chú |
 |---|---|---|---|---|
@@ -156,7 +156,7 @@ Phần này trình bày chuẩn hóa dữ liệu, các dạng chuẩn và cách 
 
 ## MySQL Server
 
-Phần này trình bày kiến trúc phân tầng, cài đặt, kết nối, cấu hình và quản trị vòng đời dịch vụ MySQL Server trước khi làm việc với SQL. Trải nghiệm hệ thống học tập có khóa chặng và tự chấm điểm tại [Trung tâm Bài học Tương tác MySQL Server (MySQL Server Hub)](lectures/MySQL/mysql-server/mysql-server.html).
+Phần này trình bày kiến trúc phân tầng, cài đặt, kết nối, cấu hình và quản trị vòng đời dịch vụ MySQL Server trước khi làm việc với SQL. Trải nghiệm hệ thống học tập tương tác có khóa chặng tại [Trung tâm Bài học Tương tác MySQL Server (MySQL Server Hub)](lectures/MySQL/mysql-server/mysql-server.html).
 
 | Bài học | Bài giảng Markdown | Bản Web Tương tác (HTML) | Slides PDF | Ghi chú |
 |---|---|---|---|---|
@@ -169,7 +169,7 @@ Phần này trình bày kiến trúc phân tầng, cài đặt, kết nối, c�
 
 ## Quản lý CSDL và quản trị MySQL
 
-Phần này trình bày các thao tác quản trị cơ sở dữ liệu và quản trị dịch vụ MySQL: quản lý vòng đời CSDL, khám phá siêu dữ liệu với `SHOW`, giám sát tiến trình và backup/restore với `mysqldump`, phân quyền & RBAC Roles, cùng các kỹ thuật an toàn dữ liệu và mã hóa đối xứng. Trải nghiệm hệ thống học tập có khóa chặng và tự chấm điểm tại [Trung tâm Bài học Tương tác Quản trị CSDL MySQL (DBA Master Hub)](lectures/MySQL/database-administration/database-administration.html).
+Phần này trình bày các thao tác quản trị cơ sở dữ liệu và quản trị dịch vụ MySQL: quản lý vòng đời CSDL, khám phá siêu dữ liệu với `SHOW`, giám sát tiến trình và backup/restore với `mysqldump`, phân quyền & RBAC Roles, cùng các kỹ thuật an toàn dữ liệu và mã hóa đối xứng. Trải nghiệm hệ thống học tập tương tác có khóa chặng tại [Trung tâm Bài học Tương tác Quản trị CSDL MySQL (DBA Master Hub)](lectures/MySQL/database-administration/database-administration.html).
 
 | Bài học | Bài giảng Markdown | Bản Web Tương tác (HTML) | Slides PDF | Ghi chú |
 |---|---|---|---|---|
@@ -238,14 +238,14 @@ Phần programmability trình bày các đối tượng dùng để đóng gói 
 
 | Bài học | Bài giảng Markdown | Bản Web (HTML) | Slides PDF | Ghi chú |
 |---|---|---|---|---|
-| Views trong MySQL | [Markdown](lectures/MySQL/programmability/view/view.md) | [Lab SQL Tự chấm](lectures/MySQL/programmability/view/view-interactive-lab.html) | [PDF](lectures/MySQL/programmability/view/view.pdf) | CREATE VIEW, updatable view và WITH CHECK OPTION |
-| Stored Procedures cơ bản trong MySQL | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-1.md) | [Lab SQL Tự chấm](lectures/MySQL/programmability/stored-procedure/stored-procedure-interactive-lab.html) | <span class="missing">—</span> | DELIMITER, CREATE PROCEDURE, CALL và tham số |
-| Điều kiện và vòng lặp trong MySQL Stored Procedures | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-2.md) | [Lab SQL Tự chấm](lectures/MySQL/programmability/stored-procedure/stored-procedure-interactive-lab.html#control-flow) | <span class="missing">—</span> | IF, CASE, LOOP, WHILE, REPEAT và LEAVE |
-| Cursors và Prepared Statements trong MySQL Stored Procedures | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-3.md) | [Lab SQL Tự chấm](lectures/MySQL/programmability/stored-procedure/stored-procedure-interactive-lab.html#practice) | <span class="missing">—</span> | Cursor và dynamic SQL |
-| Stored Functions trong MySQL | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-4.md) | [Lab SQL Tự chấm](lectures/MySQL/programmability/stored-procedure/stored-procedure-interactive-lab.html#practice) | <span class="missing">—</span> | CREATE FUNCTION, DROP FUNCTION và SHOW FUNCTION STATUS |
-| MySQL Triggers: nền tảng, CREATE/DROP/SHOW và INSERT triggers | [Markdown](lectures/MySQL/programmability/trigger/triggers-1.md) | [Lab SQL Tự chấm](lectures/MySQL/programmability/trigger/triggers-interactive-lab.html) | <span class="missing">—</span> | BEFORE INSERT, AFTER INSERT, audit log và summary table |
-| MySQL Triggers: UPDATE, DELETE, validation và audit | [Markdown](lectures/MySQL/programmability/trigger/triggers-2.md) | [Lab SQL Tự chấm](lectures/MySQL/programmability/trigger/triggers-interactive-lab.html#practice) | <span class="missing">—</span> | BEFORE UPDATE, AFTER UPDATE, BEFORE DELETE và AFTER DELETE |
-| MySQL Triggers: multiple triggers, metadata và best practices | [Markdown](lectures/MySQL/programmability/trigger/triggers-3.md) | [Lab SQL Tự chấm](lectures/MySQL/programmability/trigger/triggers-interactive-lab.html#multiple) | <span class="missing">—</span> | PRECEDES, FOLLOWS, INFORMATION_SCHEMA và restrictions |
+| Views trong MySQL | [Markdown](lectures/MySQL/programmability/view/view.md) | [Lab SQL](lectures/MySQL/programmability/view/view-interactive-lab.html) | [PDF](lectures/MySQL/programmability/view/view.pdf) | CREATE VIEW, updatable view và WITH CHECK OPTION |
+| Stored Procedures cơ bản trong MySQL | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-1.md) | [Lab SQL](lectures/MySQL/programmability/stored-procedure/stored-procedure-interactive-lab.html) | <span class="missing">—</span> | DELIMITER, CREATE PROCEDURE, CALL và tham số |
+| Điều kiện và vòng lặp trong MySQL Stored Procedures | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-2.md) | <span class="missing">—</span> | <span class="missing">—</span> | IF, CASE, LOOP, WHILE, REPEAT và LEAVE |
+| Cursors và Prepared Statements trong MySQL Stored Procedures | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-3.md) | <span class="missing">—</span> | <span class="missing">—</span> | Cursor và dynamic SQL |
+| Stored Functions trong MySQL | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-4.md) | <span class="missing">—</span> | <span class="missing">—</span> | CREATE FUNCTION, DROP FUNCTION và SHOW FUNCTION STATUS |
+| MySQL Triggers: nền tảng, CREATE/DROP/SHOW và INSERT triggers | [Markdown](lectures/MySQL/programmability/trigger/triggers-1.md) | [Lab SQL](lectures/MySQL/programmability/trigger/triggers-interactive-lab.html) | <span class="missing">—</span> | BEFORE INSERT, AFTER INSERT, audit log và summary table |
+| MySQL Triggers: UPDATE, DELETE, validation và audit | [Markdown](lectures/MySQL/programmability/trigger/triggers-2.md) | <span class="missing">—</span> | <span class="missing">—</span> | BEFORE UPDATE, AFTER UPDATE, BEFORE DELETE và AFTER DELETE |
+| MySQL Triggers: multiple triggers, metadata và best practices | [Markdown](lectures/MySQL/programmability/trigger/triggers-3.md) | <span class="missing">—</span> | <span class="missing">—</span> | PRECEDES, FOLLOWS, INFORMATION_SCHEMA và restrictions |
 | MySQL Events và Event Scheduler | [Markdown](lectures/MySQL/programmability/events/event.md) | <span class="missing">—</span> | <span class="missing">—</span> | CREATE EVENT, ALTER EVENT, SHOW EVENTS và DROP EVENT |
 
 ## Tham khảo
@@ -417,14 +417,14 @@ Phần programmability trình bày các đối tượng dùng để đóng gói 
 
 | Lesson | Markdown Lecture | Web (HTML) | Slides PDF | Notes |
 |---|---|---|---|---|
-| Views in MySQL | [Markdown](lectures/MySQL/programmability/view/view.md) | [Interactive SQL Lab](lectures/MySQL/programmability/view/view-interactive-lab.html) | [PDF](lectures/MySQL/programmability/view/view.pdf) | CREATE VIEW, updatable views, and WITH CHECK OPTION |
-| Basic Stored Procedures in MySQL | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-1.md) | [Interactive SQL Lab](lectures/MySQL/programmability/stored-procedure/stored-procedure-interactive-lab.html) | <span class="missing">—</span> | DELIMITER, CREATE PROCEDURE, CALL, and parameters |
-| Conditions and Loops in MySQL Stored Procedures | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-2.md) | [Interactive SQL Lab](lectures/MySQL/programmability/stored-procedure/stored-procedure-interactive-lab.html#control-flow) | <span class="missing">—</span> | IF, CASE, LOOP, WHILE, REPEAT, and LEAVE |
-| Cursors and Prepared Statements in MySQL Stored Procedures | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-3.md) | [Interactive SQL Lab](lectures/MySQL/programmability/stored-procedure/stored-procedure-interactive-lab.html#practice) | <span class="missing">—</span> | Cursors and dynamic SQL |
-| Stored Functions in MySQL | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-4.md) | [Interactive SQL Lab](lectures/MySQL/programmability/stored-procedure/stored-procedure-interactive-lab.html#practice) | <span class="missing">—</span> | CREATE FUNCTION, DROP FUNCTION, and SHOW FUNCTION STATUS |
-| MySQL Triggers: Foundations, CREATE/DROP/SHOW, and INSERT Triggers | [Markdown](lectures/MySQL/programmability/trigger/triggers-1.md) | [Interactive SQL Lab](lectures/MySQL/programmability/trigger/triggers-interactive-lab.html) | <span class="missing">—</span> | BEFORE INSERT, AFTER INSERT, audit logs, and summary tables |
-| MySQL Triggers: UPDATE, DELETE, Validation, and Audit | [Markdown](lectures/MySQL/programmability/trigger/triggers-2.md) | [Interactive SQL Lab](lectures/MySQL/programmability/trigger/triggers-interactive-lab.html#practice) | <span class="missing">—</span> | BEFORE UPDATE, AFTER UPDATE, BEFORE DELETE, and AFTER DELETE |
-| MySQL Triggers: Multiple Triggers, Metadata, and Best Practices | [Markdown](lectures/MySQL/programmability/trigger/triggers-3.md) | [Interactive SQL Lab](lectures/MySQL/programmability/trigger/triggers-interactive-lab.html#multiple) | <span class="missing">—</span> | PRECEDES, FOLLOWS, INFORMATION_SCHEMA, and restrictions |
+| Views in MySQL | [Markdown](lectures/MySQL/programmability/view/view.md) | [SQL Lab](lectures/MySQL/programmability/view/view-interactive-lab.html) | [PDF](lectures/MySQL/programmability/view/view.pdf) | CREATE VIEW, updatable views, and WITH CHECK OPTION |
+| Basic Stored Procedures in MySQL | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-1.md) | [SQL Lab](lectures/MySQL/programmability/stored-procedure/stored-procedure-interactive-lab.html) | <span class="missing">—</span> | DELIMITER, CREATE PROCEDURE, CALL, and parameters |
+| Conditions and Loops in MySQL Stored Procedures | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-2.md) | <span class="missing">—</span> | <span class="missing">—</span> | IF, CASE, LOOP, WHILE, REPEAT, and LEAVE |
+| Cursors and Prepared Statements in MySQL Stored Procedures | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-3.md) | <span class="missing">—</span> | <span class="missing">—</span> | Cursors and dynamic SQL |
+| Stored Functions in MySQL | [Markdown](lectures/MySQL/programmability/stored-procedure/stored-procedure-4.md) | <span class="missing">—</span> | <span class="missing">—</span> | CREATE FUNCTION, DROP FUNCTION, and SHOW FUNCTION STATUS |
+| MySQL Triggers: Foundations, CREATE/DROP/SHOW, and INSERT Triggers | [Markdown](lectures/MySQL/programmability/trigger/triggers-1.md) | [SQL Lab](lectures/MySQL/programmability/trigger/triggers-interactive-lab.html) | <span class="missing">—</span> | BEFORE INSERT, AFTER INSERT, audit logs, and summary tables |
+| MySQL Triggers: UPDATE, DELETE, Validation, and Audit | [Markdown](lectures/MySQL/programmability/trigger/triggers-2.md) | <span class="missing">—</span> | <span class="missing">—</span> | BEFORE UPDATE, AFTER UPDATE, BEFORE DELETE, and AFTER DELETE |
+| MySQL Triggers: Multiple Triggers, Metadata, and Best Practices | [Markdown](lectures/MySQL/programmability/trigger/triggers-3.md) | <span class="missing">—</span> | <span class="missing">—</span> | PRECEDES, FOLLOWS, INFORMATION_SCHEMA, and restrictions |
 | MySQL Events and Event Scheduler | [Markdown](lectures/MySQL/programmability/events/event.md) | <span class="missing">—</span> | <span class="missing">—</span> | CREATE EVENT, ALTER EVENT, SHOW EVENTS, and DROP EVENT |
 
 ## References

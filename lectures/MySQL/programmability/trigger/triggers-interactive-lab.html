@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thực hành MySQL Triggers: BEFORE/AFTER, Validation, Audit &amp; Multiple Triggers | DBMS</title>
-<meta name="description" content="Lab tương tác tự chấm cho MySQL Triggers trên trigger_lab: BEFORE/AFTER INSERT, UPDATE, DELETE, OLD/NEW, SIGNAL SQLSTATE, ON DUPLICATE KEY UPDATE, FOLLOWS/PRECEDES, TRUNCATE vs DELETE và INFORMATION_SCHEMA.TRIGGERS.">
+<meta name="description" content="Lab thực hành tương tác cho MySQL Triggers trên trigger_lab: BEFORE/AFTER INSERT, UPDATE, DELETE, OLD/NEW, SIGNAL SQLSTATE, ON DUPLICATE KEY UPDATE, FOLLOWS/PRECEDES, TRUNCATE vs DELETE và INFORMATION_SCHEMA.TRIGGERS.">
 <link rel="icon" href="../../../../favicon.ico" type="image/x-icon">
 <style>
 :root {
@@ -798,7 +798,7 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
       Thực hành trên schema <code>trigger_lab</code> (<code>sales</code>, <code>daily_sales_summary</code>, <code>sales_event_log</code>, <code>sales_change_log</code>, <code>deleted_sales_archive</code>): tạo <code>BEFORE / AFTER</code> trigger cho <code>INSERT / UPDATE / DELETE</code>, xử lý <code>NEW / OLD</code>, chặn lỗi với <code>SIGNAL SQLSTATE '45000'</code>, sắp xếp đa trigger bằng <code>FOLLOWS / PRECEDES</code> và kiểm tra <code>INFORMATION_SCHEMA.TRIGGERS</code>.
     </p>
     <div class="hero-chips">
-      <span class="hero-chip">🎯 20 Bài tập Trigger tự chấm (60đ)</span>
+      <span class="hero-chip">🎯 20 Bài tập Trigger thực hành (60đ)</span>
       <span class="hero-chip">💡 10 Câu trắc nghiệm lý thuyết (40đ)</span>
       <span class="hero-chip">🧪 Mô phỏng Timing OLD/NEW &amp; FOLLOWS/PRECEDES</span>
       <span class="hero-chip">🏆 Xuất bảng điểm CSV &amp; Chứng nhận</span>
@@ -813,7 +813,7 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
         <a class="nav-btn active" href="#overview">1. Timing, OLD &amp; NEW</a>
         <a class="nav-btn" href="#multiple">2. Multiple Triggers &amp; Quy tắc</a>
         <a class="nav-btn" href="#playground">3. Trigger Playground &amp; Trace</a>
-        <a class="nav-btn" href="#practice">4. Bài tập Tự chấm (20 Bài)</a>
+        <a class="nav-btn" href="#practice">4. Bài tập Thực hành (20 Bài)</a>
         <a class="nav-btn" href="#quizzes">5. Trắc nghiệm (10 Câu)</a>
         <a class="nav-btn" href="#certificate">6. Điểm &amp; Chứng nhận</a>
       </nav>
@@ -1076,7 +1076,7 @@ SELECT sale_date, sale_count, total_amount FROM daily_sales_summary;</textarea>
 
   <!-- SECTION 4: 20 SELF-GRADING TASKS -->
   <section id="practice">
-    <h2>4. Hệ thống 20 Bài tập Trigger Tự chấm (60 điểm)</h2>
+    <h2>4. Hệ thống 20 Bài tập Trigger Thực hành (60 điểm)</h2>
     <p class="section-desc">Mỗi bài chạy trong <strong>sandbox độc lập</strong> của <code>trigger_lab</code>. Hệ thống tự động kiểm tra định nghĩa trigger, thứ tự <code>FOLLOWS / PRECEDES</code>, tác động lên summary/audit/archive và bẫy lỗi <code>SIGNAL</code> / <code>1361</code> / <code>1362</code>. Bản nháp được lưu tự động theo từng bài.</p>
 
     <div class="practice-summary-bar">
@@ -3527,7 +3527,7 @@ ORDER BY ACTION_TIMING, EVENT_MANIPULATION, ACTION_ORDER;
     ctx.fillStyle = "#7c2d12"; ctx.font = "bold 22px system-ui, sans-serif";
     ctx.fillText("HỆ QUẢN TRỊ CƠ SỞ DỮ LIỆU • MYSQL PROGRAMMABILITY", w / 2, 95);
     ctx.fillStyle = "#b45309"; ctx.font = "bold 15px system-ui, sans-serif";
-    ctx.fillText("CHỨNG NHẬN HOÀN THÀNH LAB TƯƠNG TÁC TỰ CHẤM", w / 2, 130);
+    ctx.fillText("CHỨNG NHẬN HOÀN THÀNH LAB THỰC HÀNH", w / 2, 130);
     ctx.fillStyle = "#0f172a"; ctx.font = "900 42px system-ui, sans-serif";
     ctx.fillText("MYSQL ROW-LEVEL TRIGGERS LAB", w / 2, 195);
     ctx.fillStyle = "#64748b"; ctx.font = "18px system-ui, sans-serif";

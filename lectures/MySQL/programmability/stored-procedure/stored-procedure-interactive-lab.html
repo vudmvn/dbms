@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thực hành MySQL Stored Procedures &amp; Stored Functions | DBMS</title>
-<meta name="description" content="Lab tương tác tự chấm cho MySQL Stored Procedures &amp; Stored Functions: DELIMITER, CREATE PROCEDURE, IN/OUT/INOUT, IF/CASE/LOOP/WHILE/REPEAT, Cursor, Prepared Statement, CREATE FUNCTION và INFORMATION_SCHEMA.ROUTINES.">
+<meta name="description" content="Lab thực hành tương tác cho MySQL Stored Procedures &amp; Stored Functions: DELIMITER, CREATE PROCEDURE, IN/OUT/INOUT, IF/CASE/LOOP/WHILE/REPEAT, Cursor, Prepared Statement, CREATE FUNCTION và INFORMATION_SCHEMA.ROUTINES.">
 <link rel="icon" href="../../../../favicon.ico" type="image/x-icon">
 <style>
 :root {
@@ -783,7 +783,7 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
       Thực hành lập trình phía Server trên <code>classicmodels</code>: <code>DELIMITER</code>, <code>CREATE PROCEDURE</code>, tham số <code>IN / OUT / INOUT</code>, <code>IF / CASE / LOOP / WHILE / REPEAT</code>, <code>ITERATE / LEAVE</code>, <code>CURSOR</code>, <code>PREPARE / EXECUTE</code>, <code>CREATE FUNCTION</code> và tra cứu <code>INFORMATION_SCHEMA.ROUTINES</code>.
     </p>
     <div class="hero-chips">
-      <span class="hero-chip">🎯 20 Bài tập SQL tự chấm (60đ)</span>
+      <span class="hero-chip">🎯 20 Bài tập SQL thực hành (60đ)</span>
       <span class="hero-chip">💡 10 Câu trắc nghiệm lý thuyết (40đ)</span>
       <span class="hero-chip">🧪 Mô phỏng IN/OUT/INOUT &amp; WHILE vs REPEAT</span>
       <span class="hero-chip">🏆 Xuất bảng điểm CSV &amp; Chứng nhận</span>
@@ -798,7 +798,7 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
         <a class="nav-btn active" href="#overview">1. Procedure vs Function</a>
         <a class="nav-btn" href="#control-flow">2. Rẽ nhánh, Vòng lặp &amp; Cursor</a>
         <a class="nav-btn" href="#playground">3. Routine Playground</a>
-        <a class="nav-btn" href="#practice">4. Bài tập Tự chấm (20 Bài)</a>
+        <a class="nav-btn" href="#practice">4. Bài tập Thực hành (20 Bài)</a>
         <a class="nav-btn" href="#quizzes">5. Trắc nghiệm (10 Câu)</a>
         <a class="nav-btn" href="#certificate">6. Điểm &amp; Chứng nhận</a>
       </nav>
@@ -1081,7 +1081,7 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
 
   <!-- SECTION 4: 20 SELF-GRADING TASKS -->
   <section id="practice">
-    <h2>4. Hệ thống 20 Bài tập Stored Procedure &amp; Function Tự chấm (60 điểm)</h2>
+    <h2>4. Hệ thống 20 Bài tập Stored Procedure &amp; Function Thực hành (60 điểm)</h2>
     <p class="section-desc">Mỗi bài chạy trong <strong>sandbox độc lập</strong> trên <code>classicmodels</code>. Hỗ trợ đầy đủ <code>DELIMITER $$</code>, <code>BEGIN ... END</code>, <code>DECLARE</code>, vòng lặp, Cursor, Prepared Statement và Stored Function. Bản nháp được lưu tự động theo từng bài.</p>
 
     <div class="practice-summary-bar">
@@ -4092,7 +4092,7 @@ ORDER BY ROUTINE_NAME;`
 
     ctx.fillStyle = "#d97706";
     ctx.font = "bold 15px system-ui, sans-serif";
-    ctx.fillText("CHỨNG NHẬN HOÀN THÀNH LAB TƯƠNG TÁC TỰ CHẤM", w / 2, 130);
+    ctx.fillText("CHỨNG NHẬN HOÀN THÀNH LAB THỰC HÀNH", w / 2, 130);
 
     ctx.fillStyle = "#0f172a";
     ctx.font = "900 40px system-ui, sans-serif";
