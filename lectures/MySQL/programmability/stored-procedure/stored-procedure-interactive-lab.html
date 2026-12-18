@@ -48,64 +48,67 @@ body {
 
 /* Hero */
 header.hero {
-  background: linear-gradient(130deg, #091322 0%, #312e81 55%, #1d4ed8 100%);
-  color: #fff;
-  padding: 36px 0 32px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+  background: #ffffff;
+  color: var(--text);
+  padding: 22px 0 20px;
+  border-bottom: 1px solid var(--line);
 }
 .hero-nav {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
-  font-size: 13px;
+  margin-bottom: 12px;
+  font-size: 12.8px;
 }
 .hero-nav a {
-  color: #bae6fd;
+  color: #334155;
   text-decoration: none;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  background: #f8fafc;
+  border: 1px solid var(--line);
   transition: all 0.15s ease;
 }
-.hero-nav a:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.hero-nav a:hover { background: var(--primary-sub); border-color: #bfdbfe; color: var(--primary); }
 .hero-tag {
   display: inline-block;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #e0e7ff;
-  background: rgba(255, 255, 255, 0.14);
-  padding: 3px 11px;
+  color: var(--primary);
+  background: var(--primary-sub);
+  padding: 3px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid #bfdbfe;
 }
 header.hero h1 {
-  margin: 0 0 10px;
-  font-size: clamp(23px, 3.8vw, 35px);
+  margin: 0 0 8px;
+  font-size: clamp(21px, 3vw, 29px);
   font-weight: 800;
-  line-height: 1.24;
+  line-height: 1.25;
   letter-spacing: -0.02em;
+  color: var(--text);
 }
 header.hero p {
-  margin: 0 0 16px;
-  font-size: 15px;
-  color: #e2e8f0;
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  color: var(--muted);
   max-width: 920px;
 }
-.hero-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.hero-chips { display: flex; gap: 7px; flex-wrap: wrap; }
 .hero-chip {
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  font-size: 12.5px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  color: #475569;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -685,23 +688,23 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
   gap: 12px;
 }
 .theory-example-box {
-  background: #f8fafc;
+  background: #ffffff;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--primary);
+  border-left: 3px solid #93c5fd;
   border-radius: 10px;
   padding: 12px 14px;
 }
 .mini-practice-box {
-  background: #fefce8;
-  border: 1px solid #fde68a;
-  border-left: 4px solid var(--amber);
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-left: 3px solid #cbd5e1;
   border-radius: 10px;
   padding: 12px 14px;
 }
 .mini-practice-box.solved {
-  background: var(--green-sub);
-  border-color: #86efac;
-  border-left-color: var(--green);
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  border-left-color: #86efac;
 }
 .mini-hdr {
   display: flex;
@@ -725,19 +728,20 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
   width: 100%;
   min-height: 112px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12.6px;
-  line-height: 1.5;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #cbd5e1;
-  background: #0f172a;
-  color: #e2e8f0;
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 11px 13px;
+  border-radius: 9px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #152841;
   resize: vertical;
-  tab-size: 4;
+  tab-size: 2;
+  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 .mini-code-editor:focus {
-  outline: 2px solid var(--primary);
-  border-color: var(--primary);
+  outline: 3px solid #bfdbfe;
+  border-color: #2563eb;
 }
 .mini-actions {
   display: flex;
@@ -3882,15 +3886,15 @@ ORDER BY ROUTINE_NAME;`
           <div class="mini-practice-box ${isSolved ? "solved" : ""}">
             <div class="mini-hdr">
               <span class="mini-hdr-title">✍ ${escapeHtml(item.practice.title)}</span>
-              <span class="badge ${isSolved ? "badge-green" : "badge-amber"} mini-badge">${isSolved ? "✓ Đã nắm vững" : "Thực hành cơ bản"}</span>
+              <span class="badge ${isSolved ? "badge-green" : "badge-blue"} mini-badge">${isSolved ? "✓ Đã nắm vững" : "Thực hành cơ bản"}</span>
             </div>
             <p class="mini-desc">${item.practice.desc}</p>
             <textarea class="mini-code-editor" spellcheck="false" aria-label="${escapeHtml(item.practice.title)}">${escapeHtml(curSql)}</textarea>
             <div class="mini-actions">
               <button type="button" class="btn btn-secondary btn-sm mini-run-btn">▶ Chạy thử</button>
               <button type="button" class="btn btn-success btn-sm mini-check-btn">✔ Kiểm tra (Ctrl+Enter)</button>
-              <button type="button" class="btn btn-amber btn-sm mini-hint-btn">💡 Gợi ý</button>
-              <button type="button" class="btn btn-purple btn-sm mini-sol-btn">🔑 Đáp án mẫu</button>
+              <button type="button" class="btn btn-secondary btn-sm mini-hint-btn">💡 Gợi ý</button>
+              <button type="button" class="btn btn-secondary btn-sm mini-sol-btn">🔑 Đáp án mẫu</button>
               <button type="button" class="btn btn-secondary btn-sm mini-reset-btn">↺ Đặt lại</button>
             </div>
             <div class="callout callout-warn mini-hint-box" style="display:none;margin:8px 0 0;"></div>
