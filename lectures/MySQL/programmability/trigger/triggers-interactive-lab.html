@@ -647,11 +647,12 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
 
 /* Certificate */
 .cert-section {
-  background: linear-gradient(135deg, #0f172a 0%, #7c2d12 100%);
-  color: #fff;
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 26px;
-  box-shadow: var(--shadow-lg);
+  padding: 24px;
+  box-shadow: var(--shadow);
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
@@ -660,13 +661,14 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
 .student-input {
   padding: 8px 13px;
   border-radius: 8px;
-  border: 1px solid #475569;
-  background: #1e293b;
-  color: #fff;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: var(--text);
   font-size: 13.5px;
   max-width: 100%;
   min-width: 0;
 }
+.student-input:focus { outline: 3px solid #bfdbfe; border-color: #2563eb; background: #fff; }
 .student-input::placeholder { color: #94a3b8; }
 @media (max-width: 640px) {
   .wrap { padding: 0 12px; }
@@ -679,7 +681,8 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
   max-width: 100%;
   height: auto;
   border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
   margin-top: 16px;
   background: #fff;
 }
@@ -788,7 +791,7 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
       <a href="triggers-1.md">📖 Bài 1: INSERT Triggers</a>
       <a href="triggers-2.md">📖 Bài 2: UPDATE/DELETE</a>
       <a href="triggers-3.md">📖 Bài 3: Multiple/Metadata</a>
-      <span class="hero-tag">MySQL Row-Level Triggers Interactive Lab v2</span>
+      <span class="hero-tag">Lab thực hành MySQL</span>
     </div>
     <h1>Thực hành MySQL Triggers: Validation, Audit, Archive &amp; Multiple Triggers</h1>
     <p>
@@ -797,9 +800,8 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
     <div class="hero-chips">
       <span class="hero-chip">🎯 20 Bài tập Trigger tự chấm (60đ)</span>
       <span class="hero-chip">💡 10 Câu trắc nghiệm lý thuyết (40đ)</span>
-      <span class="hero-chip">⚡ Dual-Engine: SQLite WASM + Row-Level Trigger Engine</span>
       <span class="hero-chip">🧪 Mô phỏng Timing OLD/NEW &amp; FOLLOWS/PRECEDES</span>
-      <span class="hero-chip">🏆 Xuất CSV &amp; Chứng nhận PNG 2x High-DPI</span>
+      <span class="hero-chip">🏆 Xuất bảng điểm CSV &amp; Chứng nhận</span>
     </div>
   </div>
 </header>
@@ -1165,17 +1167,17 @@ SELECT sale_date, sale_count, total_amount FROM daily_sales_summary;</textarea>
   <section id="certificate">
     <div class="cert-section">
       <h3>🏆 Tổng kết Điểm &amp; Xuất Chứng nhận Lab MySQL Triggers</h3>
-      <p style="margin:6px 0 14px;color:#fed7aa;font-size:14px;">
-        Nhập thông tin sinh viên để lưu tiến độ tự động, xuất bảng điểm CSV hoặc tải chứng nhận PNG độ phân giải 2x.
+      <p style="margin:6px 0 14px;color:var(--muted);font-size:14px;">
+        Nhập thông tin sinh viên để lưu tiến độ tự động, xuất bảng điểm CSV hoặc tải ảnh chứng nhận hoàn thành.
       </p>
       <div class="student-bar">
         <input type="text" id="studentName" class="student-input" placeholder="Họ và tên sinh viên (VD: Nguyễn Văn A)" style="flex:1 1 230px;">
         <input type="text" id="studentId" class="student-input" placeholder="MSSV (VD: B21DCCN001)" style="flex:0 1 180px;">
-        <button type="button" id="generateCertBtn" class="btn btn-success">🏅 Tạo &amp; Tải Chứng nhận PNG</button>
+        <button type="button" id="generateCertBtn" class="btn btn-success">🏅 Tạo &amp; Tải Chứng nhận</button>
         <button type="button" id="exportCsvBtn" class="btn btn-primary">📥 Xuất Bảng điểm CSV</button>
         <button type="button" id="resetAllProgressBtn" class="btn btn-danger">🗑 Xóa tiến độ làm lại</button>
       </div>
-      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#f8fafc;">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#334155;">
         <span>Thực hành SQL: <strong id="certSqlScore">0 / 60</strong></span>
         <span>•</span>
         <span>Trắc nghiệm: <strong id="certQuizScore">0 / 40</strong></span>
@@ -3546,7 +3548,7 @@ ORDER BY ACTION_TIMING, EVENT_MANIPULATION, ACTION_ORDER;
     ctx.textAlign = "left"; ctx.fillStyle = "#475569"; ctx.font = "15px system-ui, sans-serif";
     ctx.fillText(`Ngày cấp: ${dateStr}`, 100, 565);
     ctx.fillText(`Mã xác thực: ${hash}`, 100, 593);
-    ctx.fillText(`Môi trường: Dual-Engine SQLite WASM + Row-Level Trigger Engine`, 100, 621);
+    ctx.fillText(`Môi trường: Thực hành SQL tương tác trên trình duyệt`, 100, 621);
 
     ctx.textAlign = "right"; ctx.fillStyle = "#7c2d12"; ctx.font = "bold 16px system-ui, sans-serif";
     ctx.fillText("DBMS COURSE LAB SYSTEM", w - 100, 565);

@@ -728,11 +728,12 @@ details.schema-drawer summary {
 
 /* Certificate */
 .cert-section {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-  color: #fff;
+  background: #ffffff;
+  color: var(--text);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 26px;
-  box-shadow: var(--shadow-lg);
+  padding: 24px;
+  box-shadow: var(--shadow);
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
@@ -747,13 +748,14 @@ details.schema-drawer summary {
 .student-input {
   padding: 8px 13px;
   border-radius: 8px;
-  border: 1px solid #475569;
-  background: #1e293b;
-  color: #fff;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: var(--text);
   font-size: 13.5px;
   max-width: 100%;
   min-width: 0;
 }
+.student-input:focus { outline: 3px solid #bfdbfe; border-color: #2563eb; background: #fff; }
 .student-input::placeholder { color: #94a3b8; }
 @media (max-width: 640px) {
   .wrap { padding: 0 12px; }
@@ -766,7 +768,8 @@ details.schema-drawer summary {
   max-width: 100%;
   height: auto;
   border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
   margin-top: 16px;
   background: #fff;
 }
@@ -884,7 +887,7 @@ details.schema-drawer summary {
       <a href="../../../../index.html">← Trang chủ Khóa học DBMS</a>
       <a href="view.md">📖 Bài giảng Views (Markdown)</a>
       <a href="view.pdf">📑 Slides Views (PDF)</a>
-      <span class="hero-tag">MySQL Views Interactive Lab v2</span>
+      <span class="hero-tag">Lab thực hành MySQL</span>
     </div>
     <h1>Thực hành MySQL Views: Tạo, Thuật toán, Updatable View &amp; WITH CHECK OPTION</h1>
     <p>
@@ -893,9 +896,8 @@ details.schema-drawer summary {
     <div class="hero-chips">
       <span class="hero-chip">🎯 20 Bài tập SQL tự chấm (60đ)</span>
       <span class="hero-chip">💡 10 Câu trắc nghiệm lý thuyết (40đ)</span>
-      <span class="hero-chip">⚡ Dual-Engine: SQLite WASM + MySQL View Emulator</span>
       <span class="hero-chip">🧪 Mô phỏng MERGE / TEMPTABLE &amp; CHECK OPTION</span>
-      <span class="hero-chip">🏆 Xuất CSV &amp; Chứng nhận PNG 2x High-DPI</span>
+      <span class="hero-chip">🏆 Xuất bảng điểm CSV &amp; Chứng nhận</span>
     </div>
   </div>
 </header>
@@ -1255,19 +1257,19 @@ SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';</textarea>
   <section id="certificate">
     <div class="cert-section">
       <h3>🏆 Tổng kết Điểm &amp; Xuất Chứng nhận Hoàn thành Lab Views</h3>
-      <p style="margin:6px 0 14px;color:#cbd5e1;font-size:14px;">
-        Nhập họ tên và MSSV của bạn để lưu tiến độ tự động trên trình duyệt, xuất bảng điểm chi tiết (CSV) hoặc tải chứng nhận hoàn thành độ phân giải cao (PNG 2x).
+      <p style="margin:6px 0 14px;color:var(--muted);font-size:14px;">
+        Nhập họ tên và MSSV để lưu tiến độ tự động trên trình duyệt, xuất bảng điểm CSV hoặc tải ảnh chứng nhận hoàn thành.
       </p>
 
       <div class="student-bar">
         <input type="text" id="studentName" class="student-input" placeholder="Họ và tên sinh viên (VD: Nguyễn Văn A)" style="flex:1 1 230px;">
         <input type="text" id="studentId" class="student-input" placeholder="MSSV (VD: B21DCCN001)" style="flex:0 1 180px;">
-        <button type="button" id="generateCertBtn" class="btn btn-success">🏅 Tạo &amp; Tải Chứng nhận PNG</button>
+        <button type="button" id="generateCertBtn" class="btn btn-success">🏅 Tạo &amp; Tải Chứng nhận</button>
         <button type="button" id="exportCsvBtn" class="btn btn-primary">📥 Xuất Bảng điểm CSV</button>
         <button type="button" id="resetAllProgressBtn" class="btn btn-danger">🗑 Xóa tiến độ làm lại</button>
       </div>
 
-      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#e2e8f0;">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:#334155;">
         <span>Thực hành SQL: <strong id="certSqlScore">0 / 60</strong></span>
         <span>•</span>
         <span>Trắc nghiệm: <strong id="certQuizScore">0 / 40</strong></span>
@@ -4148,7 +4150,7 @@ WHERE country = 'USA' AND creditLimit &gt; 50000;</pre>
     ctx.font = "15px system-ui, sans-serif";
     ctx.fillText(`Ngày cấp: ${dateStr}`, 100, 565);
     ctx.fillText(`Mã xác thực: ${hash}`, 100, 593);
-    ctx.fillText(`Môi trường: Dual-Engine SQLite WASM + MySQL View Emulator`, 100, 621);
+    ctx.fillText(`Môi trường: Thực hành SQL tương tác trên trình duyệt`, 100, 621);
 
     ctx.textAlign = "right";
     ctx.fillStyle = "#1e3a8a";
