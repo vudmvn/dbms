@@ -772,10 +772,10 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
   <div class="wrap">
     <div class="hero-nav">
       <a href="../../../../index.html">← Trang chủ Khóa học DBMS</a>
-      <a href="stored-procedure-1.md">📖 Bài 1: Cơ bản</a>
-      <a href="stored-procedure-2.md">📖 Bài 2: IF/Loop</a>
-      <a href="stored-procedure-3.md">📖 Bài 3: Cursor/Prepared</a>
-      <a href="stored-procedure-4.md">📖 Bài 4: Stored Function</a>
+      <a href="stored-procedure-1/">📖 Bài 1: Cơ bản</a>
+      <a href="stored-procedure-2/">📖 Bài 2: IF/Loop</a>
+      <a href="stored-procedure-3/">📖 Bài 3: Cursor/Prepared</a>
+      <a href="stored-procedure-4/">📖 Bài 4: Stored Function</a>
       <span class="hero-tag">Lab thực hành MySQL</span>
     </div>
     <h1>Thực hành MySQL Stored Procedures &amp; Stored Functions</h1>
@@ -4317,6 +4317,9 @@ ORDER BY ROUTINE_NAME;`
   }
 
   window.addEventListener("DOMContentLoaded", () => {
+    if (location.protocol === "file:") {
+      document.querySelectorAll('.hero-nav a[href$="/"]').forEach(a => a.setAttribute("href", a.getAttribute("href").slice(0, -1) + ".md"));
+    }
     loadState();
     renderParamSim("in");
     renderLoopSim("while");

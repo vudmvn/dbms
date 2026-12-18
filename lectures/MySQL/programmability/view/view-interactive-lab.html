@@ -885,7 +885,7 @@ details.schema-drawer summary {
   <div class="wrap">
     <div class="hero-nav">
       <a href="../../../../index.html">← Trang chủ Khóa học DBMS</a>
-      <a href="view.md">📖 Bài giảng Views (Markdown)</a>
+      <a href="view/">📖 Bài giảng Views (Markdown)</a>
       <a href="view.pdf">📑 Slides Views (PDF)</a>
       <span class="hero-tag">Lab thực hành MySQL</span>
     </div>
@@ -4393,6 +4393,9 @@ WHERE country = 'USA' AND creditLimit &gt; 50000;</pre>
   }
 
   window.addEventListener("DOMContentLoaded", () => {
+    if (location.protocol === "file:") {
+      document.querySelectorAll('.hero-nav a[href$="/"]').forEach(a => a.setAttribute("href", a.getAttribute("href").slice(0, -1) + ".md"));
+    }
     loadState();
     renderAlgSim("merge");
     renderCheckOptSim();

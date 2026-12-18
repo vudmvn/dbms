@@ -788,9 +788,9 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
   <div class="wrap">
     <div class="hero-nav">
       <a href="../../../../index.html">← Trang chủ Khóa học DBMS</a>
-      <a href="triggers-1.md">📖 Bài 1: INSERT Triggers</a>
-      <a href="triggers-2.md">📖 Bài 2: UPDATE/DELETE</a>
-      <a href="triggers-3.md">📖 Bài 3: Multiple/Metadata</a>
+      <a href="triggers-1/">📖 Bài 1: INSERT Triggers</a>
+      <a href="triggers-2/">📖 Bài 2: UPDATE/DELETE</a>
+      <a href="triggers-3/">📖 Bài 3: Multiple/Metadata</a>
       <span class="hero-tag">Lab thực hành MySQL</span>
     </div>
     <h1>Thực hành MySQL Triggers: Validation, Audit, Archive &amp; Multiple Triggers</h1>
@@ -3728,6 +3728,9 @@ ORDER BY ACTION_TIMING, EVENT_MANIPULATION, ACTION_ORDER;
   }
 
   window.addEventListener("DOMContentLoaded", () => {
+    if (location.protocol === "file:") {
+      document.querySelectorAll('.hero-nav a[href$="/"]').forEach(a => a.setAttribute("href", a.getAttribute("href").slice(0, -1) + ".md"));
+    }
     loadState();
     renderTimingSim();
     renderOrderSim("follows");
