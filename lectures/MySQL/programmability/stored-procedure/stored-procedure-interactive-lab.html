@@ -675,6 +675,87 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
   cursor: pointer;
 }
 .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* Theory Inline Examples & Basic Mini-Practice */
+.theory-lab-wrap {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed #cbd5e1;
+  display: grid;
+  gap: 12px;
+}
+.theory-example-box {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.mini-practice-box {
+  background: #fefce8;
+  border: 1px solid #fde68a;
+  border-left: 4px solid var(--amber);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.mini-practice-box.solved {
+  background: var(--green-sub);
+  border-color: #86efac;
+  border-left-color: var(--green);
+}
+.mini-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.mini-hdr-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+.mini-desc {
+  font-size: 13.2px;
+  margin: 0 0 8px;
+  color: #334155;
+}
+.mini-code-editor {
+  width: 100%;
+  min-height: 112px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.6px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #0f172a;
+  color: #e2e8f0;
+  resize: vertical;
+  tab-size: 4;
+}
+.mini-code-editor:focus {
+  outline: 2px solid var(--primary);
+  border-color: var(--primary);
+}
+.mini-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+.mini-output-box {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  font-size: 12.8px;
+  max-height: 260px;
+  overflow: auto;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
 </head>
@@ -751,6 +832,7 @@ details.schema-drawer summary { cursor: pointer; font-weight: 700; font-size: 13
           </tbody>
         </table>
       </div>
+      <div class="theory-lab-mount" data-theory-id="sp_1_1"></div>
     </div>
 
     <!-- 1.2 Sequential: DELIMITER, Local Vars & Parameter Modes -->
@@ -792,6 +874,7 @@ SELECT @order_count AS totalOrders;</pre>
         </div>
         <div id="paramSimOut" style="font-size:13px;"></div>
       </div>
+      <div class="theory-lab-mount" data-theory-id="sp_1_2"></div>
     </div>
 
     <!-- 1.3 Sequential: Lifecycle, Characteristics & Metadata -->
@@ -816,6 +899,7 @@ WHERE ROUTINE_SCHEMA = 'classicmodels'
 ORDER BY ROUTINE_NAME;</pre>
         <button type="button" class="copy-btn" data-copy="spMetaCode">Copy</button>
       </div>
+      <div class="theory-lab-mount" data-theory-id="sp_1_3"></div>
     </div>
   </section>
 
@@ -848,6 +932,7 @@ ORDER BY ROUTINE_NAME;</pre>
       <div class="callout callout-danger" style="margin:12px 0 0;">
         <strong>Lưu ý lỗi 1339 (<code>Case not found</code>):</strong> Khác với <code>CASE ... END</code> trong biểu thức <code>SELECT</code> (trả <code>NULL</code> nếu thiếu <code>ELSE</code>), câu lệnh <code>CASE ... END CASE;</code> trong procedure sẽ báo lỗi <code>ERROR 1339</code> nếu không có nhánh <code>WHEN</code> nào khớp và bạn quên <code>ELSE</code>.
       </div>
+      <div class="theory-lab-mount" data-theory-id="sp_2_1"></div>
     </div>
 
     <!-- 2.2 Loops Comparison & Simulator -->
@@ -874,6 +959,7 @@ ORDER BY ROUTINE_NAME;</pre>
         </div>
         <div id="loopSimOut" style="font-size:13px;"></div>
       </div>
+      <div class="theory-lab-mount" data-theory-id="sp_2_2"></div>
     </div>
 
     <!-- 2.3 Cursor -->
@@ -895,6 +981,7 @@ END LOOP read_loop;
 CLOSE cur;</pre>
         <button type="button" class="copy-btn" data-copy="cursorSyntaxCode">Copy</button>
       </div>
+      <div class="theory-lab-mount" data-theory-id="sp_2_3"></div>
     </div>
 
     <!-- 2.4 Prepared Statement -->
@@ -911,6 +998,7 @@ EXECUTE ps_cust USING @c, @lim;
 DEALLOCATE PREPARE ps_cust;</pre>
         <button type="button" class="copy-btn" data-copy="prepSyntaxCode">Copy</button>
       </div>
+      <div class="theory-lab-mount" data-theory-id="sp_2_4"></div>
     </div>
   </section>
 
@@ -2787,6 +2875,475 @@ SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';</textarea>
   // =========================================================================
   const STORAGE_KEY = "dbms_mysql_stored_proc_lab_v2";
   const LEGACY_STORAGE_KEY = "dbms_mysql_stored_proc_lab_v1";
+  const MINI_STORAGE_KEY = "dbms_mysql_stored_proc_mini_v1";
+
+  let miniState = { solved: {}, drafts: {} };
+
+  const THEORY_LABS = [
+    {
+      id: "sp_1_1",
+      example: {
+        title: "Ví dụ minh họa 1.1: Gọi Procedure (CALL) vs gọi Function trong SELECT",
+        desc: "Procedure trả tập kết quả qua <code>CALL</code>, còn Function trả 1 giá trị đơn để nhúng trực tiếp vào <code>SELECT</code>.",
+        sql: `DELIMITER $$
+CREATE PROCEDURE sp_demo_top_products()
+BEGIN
+    SELECT productCode, productName, MSRP
+    FROM products
+    ORDER BY MSRP DESC
+    LIMIT 3;
+END$$
+
+CREATE FUNCTION fn_demo_profit(p_buy DECIMAL(10,2), p_msrp DECIMAL(10,2))
+RETURNS DECIMAL(10,2) DETERMINISTIC NO SQL
+BEGIN
+    RETURN ROUND(p_msrp - p_buy, 2);
+END$$
+DELIMITER ;
+
+CALL sp_demo_top_products();
+SELECT productCode, buyPrice, MSRP, fn_demo_profit(buyPrice, MSRP) AS profit
+FROM products
+LIMIT 3;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 1.1: Tạo Procedure không tham số đầu tiên",
+        desc: "Tạo procedure <code>sp_basic_usa_count()</code> trả về số lượng khách hàng ở <code>'USA'</code> (cột <code>usa_count</code>), sau đó gọi <code>CALL sp_basic_usa_count();</code>.",
+        starterSql: `DELIMITER $$
+CREATE PROCEDURE sp_basic_usa_count()
+BEGIN
+    SELECT COUNT(*) AS usa_count
+    FROM customers
+    WHERE country = ...;
+END$$
+DELIMITER ;
+
+CALL sp_basic_usa_count();`,
+        hint: "Thay dấu ... bằng 'USA' rồi chạy CALL sp_basic_usa_count();",
+        solution: `DELIMITER $$
+CREATE PROCEDURE sp_basic_usa_count()
+BEGIN
+    SELECT COUNT(*) AS usa_count
+    FROM customers
+    WHERE country = 'USA';
+END$$
+DELIMITER ;
+
+CALL sp_basic_usa_count();`,
+        setupSql: "",
+        validate: (sql, sess, res) => {
+          const p = sess.getRoutine("sp_basic_usa_count");
+          if (!p || p.type !== "PROCEDURE") return { pass: false, msg: "Chưa thấy procedure sp_basic_usa_count." };
+          const tbl = getLastTable(res);
+          if (!tbl || tbl.rows.length !== 1 || Number(tbl.rows[0][0]) !== 7) {
+            return { pass: false, msg: "Cần gọi CALL sp_basic_usa_count() và trả về số khách hàng USA là 7." };
+          }
+          return { pass: true, msg: "Chính xác! Bạn đã tạo và gọi thành công procedure không tham số (7 khách hàng USA)." };
+        }
+      }
+    },
+    {
+      id: "sp_1_2",
+      example: {
+        title: "Ví dụ minh họa 1.2: Truyền & nhận giá trị qua IN, OUT và biến phiên @var",
+        desc: "Chạy thử <code>sp_lab_count_orders</code> (OUT) và <code>sp_demo_add_bonus</code> (INOUT) để quan sát sự thay đổi của biến phiên <code>@order_count</code> và <code>@bonus</code>.",
+        sql: `DELIMITER $$
+CREATE PROCEDURE sp_lab_count_orders(IN p_cust INT, OUT p_total INT)
+BEGIN
+    SELECT COUNT(*) INTO p_total
+    FROM orders
+    WHERE customerNumber = p_cust;
+END$$
+
+CREATE PROCEDURE sp_demo_add_bonus(INOUT p_val INT, IN p_extra INT)
+BEGIN
+    SET p_val = p_val + p_extra;
+END$$
+DELIMITER ;
+
+CALL sp_lab_count_orders(103, @order_count);
+SET @bonus = 100;
+CALL sp_demo_add_bonus(@bonus, 50);
+SELECT @order_count AS totalOrdersOf103, @bonus AS newBonus;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 1.2: Procedure nhận IN và trả OUT bằng SELECT ... INTO",
+        desc: "Tạo procedure <code>sp_basic_customer_credit(IN p_cust INT, OUT p_limit DECIMAL(10,2))</code> lấy <code>creditLimit</code> của khách hàng <code>p_cust</code> vào <code>p_limit</code>. Gọi cho khách hàng <code>112</code> ra biến <code>@lim</code> và chạy <code>SELECT @lim;</code>.",
+        starterSql: `DELIMITER $$
+CREATE PROCEDURE sp_basic_customer_credit(IN p_cust INT, OUT p_limit DECIMAL(10,2))
+BEGIN
+    SELECT creditLimit INTO ...
+    FROM customers
+    WHERE customerNumber = ...;
+END$$
+DELIMITER ;
+
+CALL sp_basic_customer_credit(112, @lim);
+SELECT @lim;`,
+        hint: "Dùng SELECT creditLimit INTO p_limit FROM customers WHERE customerNumber = p_cust;",
+        solution: `DELIMITER $$
+CREATE PROCEDURE sp_basic_customer_credit(IN p_cust INT, OUT p_limit DECIMAL(10,2))
+BEGIN
+    SELECT creditLimit INTO p_limit
+    FROM customers
+    WHERE customerNumber = p_cust;
+END$$
+DELIMITER ;
+
+CALL sp_basic_customer_credit(112, @lim);
+SELECT @lim;`,
+        setupSql: "",
+        validate: (sql, sess) => {
+          const p = sess.getRoutine("sp_basic_customer_credit");
+          if (!p || p.params.length !== 2 || p.params[0].mode !== "IN" || p.params[1].mode !== "OUT") {
+            return { pass: false, msg: "Cần khai báo đúng 1 tham số IN và 1 tham số OUT." };
+          }
+          if (Number(sess.sessionVars["@lim"]) !== 71800) {
+            return { pass: false, msg: `Giá trị @lim cho khách 112 phải là 71800 (hiện tại: ${sess.sessionVars["@lim"]}).` };
+          }
+          return { pass: true, msg: "Tuyệt vời! Biến @lim = 71800 đã nhận đúng giá trị qua tham số OUT." };
+        }
+      }
+    },
+    {
+      id: "sp_1_3",
+      example: {
+        title: "Ví dụ minh họa 1.3: Khai báo Characteristics & Tra cứu INFORMATION_SCHEMA.ROUTINES",
+        desc: "Tạo nhanh 1 Function và 1 Procedure có <code>COMMENT</code>, sau đó xem metadata bằng <code>INFORMATION_SCHEMA.ROUTINES</code>.",
+        sql: `DELIMITER $$
+CREATE PROCEDURE sp_demo_france()
+COMMENT 'Khach hang tai France'
+BEGIN
+    SELECT customerNumber, customerName, city FROM customers WHERE country = 'France';
+END$$
+
+CREATE FUNCTION fn_demo_discount(p_price DECIMAL(10,2))
+RETURNS DECIMAL(10,2) DETERMINISTIC NO SQL
+BEGIN
+    RETURN ROUND(p_price * 0.9, 2);
+END$$
+DELIMITER ;
+
+SELECT ROUTINE_NAME, ROUTINE_TYPE, IS_DETERMINISTIC, SQL_DATA_ACCESS
+FROM INFORMATION_SCHEMA.ROUTINES
+WHERE ROUTINE_SCHEMA = 'classicmodels'
+ORDER BY ROUTINE_NAME;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 1.3: Sửa Procedure bằng DROP + CREATE và kiểm tra Status",
+        desc: "Sandbox đã có sẵn <code>sp_basic_offices</code> (đang trả về tất cả văn phòng). Hãy dùng <code>DROP PROCEDURE IF EXISTS sp_basic_offices;</code> rồi tạo lại để chỉ trả về <code>officeCode, city</code> tại <code>'USA'</code>, sau đó gọi <code>CALL sp_basic_offices();</code>.",
+        starterSql: `DROP PROCEDURE IF EXISTS sp_basic_offices;
+
+DELIMITER $$
+CREATE PROCEDURE sp_basic_offices()
+BEGIN
+    SELECT officeCode, city
+    FROM offices
+    WHERE country = ...
+    ORDER BY officeCode;
+END$$
+DELIMITER ;
+
+CALL sp_basic_offices();
+SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';`,
+        hint: "Thêm WHERE country = 'USA' trước ORDER BY officeCode rồi gọi lại procedure.",
+        solution: `DROP PROCEDURE IF EXISTS sp_basic_offices;
+
+DELIMITER $$
+CREATE PROCEDURE sp_basic_offices()
+BEGIN
+    SELECT officeCode, city
+    FROM offices
+    WHERE country = 'USA'
+    ORDER BY officeCode;
+END$$
+DELIMITER ;
+
+CALL sp_basic_offices();
+SHOW PROCEDURE STATUS WHERE Db = 'classicmodels';`,
+        setupSql: "DELIMITER $$\nCREATE PROCEDURE sp_basic_offices() BEGIN SELECT officeCode, city FROM offices; END$$\nDELIMITER ;",
+        validate: (sql, sess, res) => {
+          if (!/drop\s+procedure\s+if\s+exists\s+sp_basic_offices/i.test(sql)) {
+            return { pass: false, msg: "Cần có lệnh DROP PROCEDURE IF EXISTS sp_basic_offices; trước khi CREATE lại." };
+          }
+          if (!/\bcall\s+sp_basic_offices\s*\(/i.test(sql)) {
+            return { pass: false, msg: "Cần gọi CALL sp_basic_offices(); để kiểm chứng kết quả." };
+          }
+          const callTbl = res.find(r => r.type === "table" && r.columns.some(c => c.toLowerCase() === "officecode") && r.rows.length === 3);
+          if (!callTbl) {
+            return { pass: false, msg: "Kết quả gọi CALL sp_basic_offices() phải trả về đúng 3 văn phòng tại USA." };
+          }
+          return { pass: true, msg: "Chính xác! Đã cập nhật thành công procedure qua quy trình DROP + CREATE." };
+        }
+      }
+    },
+    {
+      id: "sp_2_1",
+      example: {
+        title: "Ví dụ minh họa 2.1: Rẽ nhánh IF / ELSEIF / ELSE & Searched CASE",
+        desc: "Chạy thử 2 câu gọi kiểm tra phân loại mức giá sản phẩm bằng <code>IF ... ELSEIF ... ELSE ... END IF</code>.",
+        sql: `DELIMITER $$
+CREATE PROCEDURE sp_demo_price_tag(IN p_msrp DECIMAL(10,2), OUT p_tag VARCHAR(20))
+BEGIN
+    IF p_msrp >= 150 THEN
+        SET p_tag = 'CAO CAP';
+    ELSEIF p_msrp >= 90 THEN
+        SET p_tag = 'TRUNG BINH';
+    ELSE
+        SET p_tag = 'PHO THONG';
+    END IF;
+END$$
+DELIMITER ;
+
+CALL sp_demo_price_tag(194.57, @tag1);
+CALL sp_demo_price_tag(66.67, @tag2);
+SELECT @tag1 AS tag194, @tag2 AS tag66;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 2.1: Rẽ nhánh IF / ELSE kiểm tra tồn kho",
+        desc: "Tạo procedure <code>sp_basic_check_stock(IN p_qty INT, OUT p_status VARCHAR(20))</code>: nếu <code>p_qty &gt;= 1000</code> gán <code>'DU HANG'</code>, ngược lại gán <code>'CAN NHAP'</code>. Gọi với <code>p_qty = 68</code> ra <code>@st</code> và chạy <code>SELECT @st;</code>.",
+        starterSql: `DELIMITER $$
+CREATE PROCEDURE sp_basic_check_stock(IN p_qty INT, OUT p_status VARCHAR(20))
+BEGIN
+    IF p_qty >= 1000 THEN
+        SET p_status = 'DU HANG';
+    ELSE
+        ...
+    END IF;
+END$$
+DELIMITER ;
+
+CALL sp_basic_check_stock(68, @st);
+SELECT @st;`,
+        hint: "Trong nhánh ELSE viết: SET p_status = 'CAN NHAP';",
+        solution: `DELIMITER $$
+CREATE PROCEDURE sp_basic_check_stock(IN p_qty INT, OUT p_status VARCHAR(20))
+BEGIN
+    IF p_qty >= 1000 THEN
+        SET p_status = 'DU HANG';
+    ELSE
+        SET p_status = 'CAN NHAP';
+    END IF;
+END$$
+DELIMITER ;
+
+CALL sp_basic_check_stock(68, @st);
+SELECT @st;`,
+        setupSql: "",
+        validate: (sql, sess) => {
+          const p = sess.getRoutine("sp_basic_check_stock");
+          if (!p) return { pass: false, msg: "Chưa thấy procedure sp_basic_check_stock." };
+          if (sess.sessionVars["@st"] !== "CAN NHAP") {
+            return { pass: false, msg: `Với p_qty = 68, @st phải là 'CAN NHAP' (hiện tại: ${sess.sessionVars["@st"]}).` };
+          }
+          sess.executeAll("CALL sp_basic_check_stock(1500, @st_hi);");
+          if (sess.sessionVars["@st_hi"] !== "DU HANG") {
+            return { pass: false, msg: "Với p_qty = 1500, nhánh IF phải trả về 'DU HANG'." };
+          }
+          return { pass: true, msg: "Chính xác! Cấu trúc IF / ELSE hoạt động đúng cho cả hai trường hợp." };
+        }
+      }
+    },
+    {
+      id: "sp_2_2",
+      example: {
+        title: "Ví dụ minh họa 2.2: Thực chứng WHILE (p_n = 0 chạy 0 lần) vs REPEAT (chạy 1 lần)",
+        desc: "Chạy thực tế cùng giá trị đầu vào <code>p_n = 0</code> để thấy sự khác biệt giữa kiểm tra trước (<code>WHILE</code>) và kiểm tra sau (<code>REPEAT</code>).",
+        sql: `DELIMITER $$
+CREATE PROCEDURE sp_demo_while_vs_repeat(IN p_n INT, OUT p_while_cnt INT, OUT p_repeat_cnt INT)
+BEGIN
+    DECLARE i INT DEFAULT 1;
+    DECLARE j INT DEFAULT 1;
+    SET p_while_cnt = 0;
+    SET p_repeat_cnt = 0;
+
+    WHILE i <= p_n DO
+        SET p_while_cnt = p_while_cnt + 1;
+        SET i = i + 1;
+    END WHILE;
+
+    REPEAT
+        SET p_repeat_cnt = p_repeat_cnt + 1;
+        SET j = j + 1;
+    UNTIL j > p_n END REPEAT;
+END$$
+DELIMITER ;
+
+CALL sp_demo_while_vs_repeat(0, @w0, @r0);
+SELECT @w0 AS whileCountWhen0, @r0 AS repeatCountWhen0;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 2.2: Vòng lặp WHILE cộng dồn từ 1 đến n",
+        desc: "Tạo procedure <code>sp_basic_sum_while(IN p_n INT, OUT p_total INT)</code> dùng <code>WHILE i &lt;= p_n DO</code> để tính tổng <code>1 + 2 + ... + p_n</code>. Gọi với <code>p_n = 4</code> vào biến <code>@tong</code> (kết quả <code>10</code>).",
+        starterSql: `DELIMITER $$
+CREATE PROCEDURE sp_basic_sum_while(IN p_n INT, OUT p_total INT)
+BEGIN
+    DECLARE i INT DEFAULT 1;
+    SET p_total = 0;
+    WHILE i <= p_n DO
+        SET p_total = ...;
+        SET i = i + 1;
+    END WHILE;
+END$$
+DELIMITER ;
+
+CALL sp_basic_sum_while(4, @tong);
+SELECT @tong;`,
+        hint: "Viết SET p_total = p_total + i; bên trong vòng WHILE.",
+        solution: `DELIMITER $$
+CREATE PROCEDURE sp_basic_sum_while(IN p_n INT, OUT p_total INT)
+BEGIN
+    DECLARE i INT DEFAULT 1;
+    SET p_total = 0;
+    WHILE i <= p_n DO
+        SET p_total = p_total + i;
+        SET i = i + 1;
+    END WHILE;
+END$$
+DELIMITER ;
+
+CALL sp_basic_sum_while(4, @tong);
+SELECT @tong;`,
+        setupSql: "",
+        validate: (sql, sess) => {
+          if (!/\bWHILE\b[\s\S]*\bEND\s+WHILE\b/i.test(sql)) return { pass: false, msg: "Cần sử dụng vòng lặp WHILE ... END WHILE." };
+          if (Number(sess.sessionVars["@tong"]) !== 10) {
+            return { pass: false, msg: `Tổng 1..4 phải bằng 10 (hiện tại: ${sess.sessionVars["@tong"]}).` };
+          }
+          return { pass: true, msg: "Tuyệt vời! Vòng lặp WHILE tính đúng 1+2+3+4 = 10." };
+        }
+      }
+    },
+    {
+      id: "sp_2_3",
+      example: {
+        title: "Ví dụ minh họa 2.3: Duyệt Cursor từng dòng với CONTINUE HANDLER FOR NOT FOUND",
+        desc: "Duyệt qua các khoản thanh toán của khách hàng <code>103</code> bằng <code>CURSOR</code>, đếm số dòng và cộng tổng số tiền.",
+        sql: `DELIMITER $$
+CREATE PROCEDURE sp_demo_cursor_103(OUT p_cnt INT, OUT p_sum DECIMAL(10,2))
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE v_amt DECIMAL(10,2) DEFAULT 0;
+    DECLARE cur CURSOR FOR SELECT amount FROM payments WHERE customerNumber = 103;
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    SET p_cnt = 0;
+    SET p_sum = 0;
+    OPEN cur;
+    lp: LOOP
+        FETCH cur INTO v_amt;
+        IF done = 1 THEN LEAVE lp; END IF;
+        SET p_cnt = p_cnt + 1;
+        SET p_sum = p_sum + v_amt;
+    END LOOP lp;
+    CLOSE cur;
+END$$
+DELIMITER ;
+
+CALL sp_demo_cursor_103(@c103, @s103);
+SELECT @c103 AS paymentRows, @s103 AS totalPaid;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 2.3: Cursor đếm số văn phòng tại USA",
+        desc: "Tạo procedure <code>sp_basic_cursor_offices(OUT p_cnt INT)</code> dùng <code>CURSOR</code> duyệt <code>SELECT officeCode FROM offices WHERE country = 'USA'</code> và <code>CONTINUE HANDLER FOR NOT FOUND</code> để đếm số dòng vào <code>p_cnt</code>. Gọi với <code>@oc</code>.",
+        starterSql: `DELIMITER $$
+CREATE PROCEDURE sp_basic_cursor_offices(OUT p_cnt INT)
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE v_code VARCHAR(10);
+    DECLARE cur CURSOR FOR SELECT officeCode FROM offices WHERE country = 'USA';
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    SET p_cnt = 0;
+    OPEN cur;
+    read_lp: LOOP
+        FETCH cur INTO v_code;
+        IF done = 1 THEN LEAVE read_lp; END IF;
+        ...
+    END LOOP read_lp;
+    CLOSE cur;
+END$$
+DELIMITER ;
+
+CALL sp_basic_cursor_offices(@oc);
+SELECT @oc;`,
+        hint: "Sau dòng kiểm tra done = 1, tăng biến đếm: SET p_cnt = p_cnt + 1;",
+        solution: `DELIMITER $$
+CREATE PROCEDURE sp_basic_cursor_offices(OUT p_cnt INT)
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE v_code VARCHAR(10);
+    DECLARE cur CURSOR FOR SELECT officeCode FROM offices WHERE country = 'USA';
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    SET p_cnt = 0;
+    OPEN cur;
+    read_lp: LOOP
+        FETCH cur INTO v_code;
+        IF done = 1 THEN LEAVE read_lp; END IF;
+        SET p_cnt = p_cnt + 1;
+    END LOOP read_lp;
+    CLOSE cur;
+END$$
+DELIMITER ;
+
+CALL sp_basic_cursor_offices(@oc);
+SELECT @oc;`,
+        setupSql: "",
+        validate: (sql, sess) => {
+          if (!/\bCURSOR\s+FOR\b/i.test(sql) || !/\bCONTINUE\s+HANDLER\s+FOR\s+NOT\s+FOUND\b/i.test(sql)) {
+            return { pass: false, msg: "Cần khai báo CURSOR và CONTINUE HANDLER FOR NOT FOUND." };
+          }
+          if (Number(sess.sessionVars["@oc"]) !== 3) {
+            return { pass: false, msg: `Số văn phòng USA phải là 3 (hiện tại: ${sess.sessionVars["@oc"]}).` };
+          }
+          return { pass: true, msg: "Chính xác! Cursor đã duyệt đủ 3 văn phòng tại USA và dừng sạch khi NOT FOUND." };
+        }
+      }
+    },
+    {
+      id: "sp_2_4",
+      example: {
+        title: "Ví dụ minh họa 2.4: Chạy thử PREPARE / EXECUTE ... USING / DEALLOCATE",
+        desc: "Thực thi câu truy vấn động với 2 tham số giữ chỗ <code>?</code> và giải phóng statement ngay sau khi dùng.",
+        sql: `SET @sql_stmt = 'SELECT customerNumber, customerName, creditLimit FROM customers WHERE country = ? ORDER BY creditLimit DESC LIMIT ?';
+SET @c = 'USA';
+SET @lim = 3;
+
+PREPARE ps_cust FROM @sql_stmt;
+EXECUTE ps_cust USING @c, @lim;
+DEALLOCATE PREPARE ps_cust;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 2.4: Prepared Statement với 1 tham số ?",
+        desc: "Dùng <code>PREPARE</code>, <code>EXECUTE ... USING @pl</code> và <code>DEALLOCATE PREPARE</code> để thực thi câu lệnh lấy sản phẩm thuộc dòng <code>'Planes'</code> (<code>productCode, productName, quantityInStock</code>).",
+        starterSql: `SET @q = 'SELECT productCode, productName, quantityInStock FROM products WHERE productLine = ? ORDER BY productCode';
+SET @pl = 'Planes';
+
+PREPARE ps_pl FROM @q;
+EXECUTE ps_pl USING ...;
+DEALLOCATE PREPARE ...;`,
+        hint: "Truyền biến @pl sau USING và giải phóng đúng tên ps_pl ở DEALLOCATE PREPARE.",
+        solution: `SET @q = 'SELECT productCode, productName, quantityInStock FROM products WHERE productLine = ? ORDER BY productCode';
+SET @pl = 'Planes';
+
+PREPARE ps_pl FROM @q;
+EXECUTE ps_pl USING @pl;
+DEALLOCATE PREPARE ps_pl;`,
+        setupSql: "",
+        validate: (sql, sess, res) => {
+          if (!/\bPREPARE\b/i.test(sql) || !/\bEXECUTE\b[\s\S]*\bUSING\b/i.test(sql) || !/\bDEALLOCATE\s+PREPARE\b/i.test(sql)) {
+            return { pass: false, msg: "Cần đủ 3 bước: PREPARE, EXECUTE ... USING và DEALLOCATE PREPARE." };
+          }
+          const tbl = getLastTable(res);
+          if (!tbl || tbl.rows.length !== 2) {
+            return { pass: false, msg: "Kết quả EXECUTE cho 'Planes' phải trả về 2 sản phẩm." };
+          }
+          return { pass: true, msg: "Chính xác! Đã thực thi Prepared Statement với tham số ? và giải phóng sạch sẽ." };
+        }
+      }
+    }
+  ];
 
   let state = {
     studentName: "",
@@ -3289,6 +3846,191 @@ ORDER BY ROUTINE_NAME;`
       document.getElementById("studentName").value = state.studentName || "";
       document.getElementById("studentId").value = state.studentId || "";
     } catch (e) {}
+    try {
+      const mRaw = localStorage.getItem(MINI_STORAGE_KEY);
+      if (mRaw) miniState = { solved: {}, drafts: {}, ...JSON.parse(mRaw) };
+    } catch (e) {}
+  }
+
+  function saveMiniState() {
+    try { localStorage.setItem(MINI_STORAGE_KEY, JSON.stringify(miniState)); } catch (e) {}
+  }
+
+  function renderTheoryLabs() {
+    THEORY_LABS.forEach(item => {
+      const mount = document.querySelector(`.theory-lab-mount[data-theory-id="${item.id}"]`);
+      if (!mount) return;
+      const isSolved = Boolean(miniState.solved[item.id]);
+      const draft = miniState.drafts[item.id];
+      const curSql = (draft !== undefined && draft !== "") ? draft : item.practice.starterSql;
+
+      mount.innerHTML = `
+        <div class="theory-lab-wrap">
+          <div class="theory-example-box">
+            <div class="mini-hdr">
+              <span class="mini-hdr-title">💡 ${escapeHtml(item.example.title)}</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm theory-ex-run">▶ Chạy thử ví dụ</button>
+                <button type="button" class="btn btn-secondary btn-sm theory-ex-copy">Copy</button>
+              </div>
+            </div>
+            <p class="mini-desc">${item.example.desc}</p>
+            <pre class="codebox" style="margin:0;">${escapeHtml(item.example.sql)}</pre>
+            <div class="mini-output-box theory-ex-out" style="display:none;"></div>
+          </div>
+
+          <div class="mini-practice-box ${isSolved ? "solved" : ""}">
+            <div class="mini-hdr">
+              <span class="mini-hdr-title">✍ ${escapeHtml(item.practice.title)}</span>
+              <span class="badge ${isSolved ? "badge-green" : "badge-amber"} mini-badge">${isSolved ? "✓ Đã nắm vững" : "Thực hành cơ bản"}</span>
+            </div>
+            <p class="mini-desc">${item.practice.desc}</p>
+            <textarea class="mini-code-editor" spellcheck="false" aria-label="${escapeHtml(item.practice.title)}">${escapeHtml(curSql)}</textarea>
+            <div class="mini-actions">
+              <button type="button" class="btn btn-secondary btn-sm mini-run-btn">▶ Chạy thử</button>
+              <button type="button" class="btn btn-success btn-sm mini-check-btn">✔ Kiểm tra (Ctrl+Enter)</button>
+              <button type="button" class="btn btn-amber btn-sm mini-hint-btn">💡 Gợi ý</button>
+              <button type="button" class="btn btn-purple btn-sm mini-sol-btn">🔑 Đáp án mẫu</button>
+              <button type="button" class="btn btn-secondary btn-sm mini-reset-btn">↺ Đặt lại</button>
+            </div>
+            <div class="callout callout-warn mini-hint-box" style="display:none;margin:8px 0 0;"></div>
+            <div class="callout callout-info mini-sol-box" style="display:none;margin:8px 0 0;"></div>
+            <div class="task-status info mini-fb-box" style="display:none;margin-top:8px;"></div>
+            <div class="mini-output-box mini-out-box" style="display:none;"></div>
+          </div>
+        </div>
+      `;
+
+      const exRunBtn = mount.querySelector(".theory-ex-run");
+      const exCopyBtn = mount.querySelector(".theory-ex-copy");
+      const exOut = mount.querySelector(".theory-ex-out");
+
+      exCopyBtn.addEventListener("click", () => {
+        navigator.clipboard?.writeText(item.example.sql).then(() => {
+          const prev = exCopyBtn.textContent;
+          exCopyBtn.textContent = "Đã chép ✓";
+          setTimeout(() => { exCopyBtn.textContent = prev; }, 1400);
+        });
+      });
+
+      exRunBtn.addEventListener("click", () => {
+        exOut.style.display = "block";
+        if (!SQL_WASM) {
+          exOut.innerHTML = '<div class="stmt-msg err">Engine SQLite WASM chưa sẵn sàng.</div>';
+          return;
+        }
+        const sb = new RoutineLabSession();
+        try {
+          const res = sb.executeAll(item.example.sql);
+          exOut.innerHTML = renderResultHtml(res);
+        } catch (e) {
+          exOut.innerHTML = `<div class="stmt-msg err">${escapeHtml(e.message)}</div>`;
+        } finally {
+          if (sb.db) { try { sb.db.close(); } catch (e) {} }
+        }
+      });
+
+      const pBox = mount.querySelector(".mini-practice-box");
+      const pBadge = mount.querySelector(".mini-badge");
+      const editor = mount.querySelector(".mini-code-editor");
+      const hintBox = mount.querySelector(".mini-hint-box");
+      const solBox = mount.querySelector(".mini-sol-box");
+      const fbBox = mount.querySelector(".mini-fb-box");
+      const outBox = mount.querySelector(".mini-out-box");
+
+      editor.addEventListener("input", () => {
+        miniState.drafts[item.id] = editor.value;
+        saveMiniState();
+      });
+
+      const runMini = (grade) => {
+        miniState.drafts[item.id] = editor.value;
+        saveMiniState();
+        outBox.style.display = "block";
+        fbBox.style.display = "block";
+        if (!SQL_WASM) {
+          fbBox.className = "task-status fail";
+          fbBox.textContent = "Engine SQLite WASM chưa sẵn sàng.";
+          return;
+        }
+        const sb = new RoutineLabSession();
+        try {
+          if (item.practice.setupSql) sb.executeAll(item.practice.setupSql);
+          const res = sb.executeAll(editor.value);
+          outBox.innerHTML = renderResultHtml(res);
+          if (grade) {
+            const v = item.practice.validate(editor.value, sb, res);
+            if (v.pass) {
+              fbBox.className = "task-status success";
+              fbBox.innerHTML = `<strong>🎉 Đạt!</strong> ${escapeHtml(v.msg)}`;
+              miniState.solved[item.id] = true;
+              saveMiniState();
+              pBox.classList.add("solved");
+              pBadge.className = "badge badge-green mini-badge";
+              pBadge.textContent = "✓ Đã nắm vững";
+            } else {
+              fbBox.className = "task-status fail";
+              fbBox.innerHTML = `<strong>❌ Chưa đạt:</strong> ${escapeHtml(v.msg)}`;
+            }
+          } else {
+            fbBox.className = "task-status info";
+            fbBox.innerHTML = "Chạy thử thành công. Nhấn <strong>✔ Kiểm tra</strong> để xác nhận kết quả.";
+          }
+        } catch (e) {
+          outBox.innerHTML = `<div class="stmt-msg err">${escapeHtml(e.message)}</div>`;
+          fbBox.className = "task-status fail";
+          fbBox.innerHTML = `<strong>Lỗi SQL:</strong> ${escapeHtml(e.message)}`;
+        } finally {
+          if (sb.db) { try { sb.db.close(); } catch (e) {} }
+        }
+      };
+
+      mount.querySelector(".mini-run-btn").addEventListener("click", () => runMini(false));
+      mount.querySelector(".mini-check-btn").addEventListener("click", () => runMini(true));
+      editor.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          runMini(true);
+        }
+      });
+
+      mount.querySelector(".mini-hint-btn").addEventListener("click", () => {
+        if (hintBox.style.display === "none") {
+          hintBox.style.display = "block";
+          hintBox.innerHTML = `<strong>💡 Gợi ý:</strong> ${escapeHtml(item.practice.hint)}`;
+        } else {
+          hintBox.style.display = "none";
+        }
+      });
+
+      mount.querySelector(".mini-sol-btn").addEventListener("click", () => {
+        if (solBox.style.display === "none") {
+          solBox.style.display = "block";
+          solBox.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+              <strong>🔑 Đáp án tham khảo:</strong>
+              <button type="button" class="btn btn-secondary btn-sm mini-load-sol">📋 Nạp vào khung</button>
+            </div>
+            <pre class="codebox" style="margin:0;">${escapeHtml(item.practice.solution)}</pre>
+          `;
+          solBox.querySelector(".mini-load-sol").addEventListener("click", () => {
+            editor.value = item.practice.solution;
+            miniState.drafts[item.id] = editor.value;
+            saveMiniState();
+          });
+        } else {
+          solBox.style.display = "none";
+        }
+      });
+
+      mount.querySelector(".mini-reset-btn").addEventListener("click", () => {
+        delete miniState.drafts[item.id];
+        saveMiniState();
+        editor.value = item.practice.starterSql;
+        fbBox.style.display = "none";
+        outBox.style.display = "none";
+      });
+    });
   }
 
   function exportCsv() {
@@ -3555,7 +4297,8 @@ ORDER BY ROUTINE_NAME;`
     document.getElementById("resetAllProgressBtn").addEventListener("click", () => {
       if (confirm("Xóa toàn bộ điểm và tiến độ làm bài?")) {
         state.taskScores = {}; state.taskDrafts = {}; state.quizScores = {}; state.quizSelected = {};
-        saveState(); updateScoreUI(); loadTask(1); renderQuizzes();
+        miniState = { solved: {}, drafts: {} };
+        saveState(); saveMiniState(); updateScoreUI(); loadTask(1); renderQuizzes(); renderTheoryLabs();
       }
     });
 
@@ -3571,6 +4314,7 @@ ORDER BY ROUTINE_NAME;`
     loadState();
     renderParamSim("in");
     renderLoopSim("while");
+    renderTheoryLabs();
     renderPracticeSchemaGrid();
     loadTask(state.activeTaskId || 1);
     renderQuizzes();

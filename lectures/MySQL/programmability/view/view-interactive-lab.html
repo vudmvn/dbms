@@ -788,6 +788,87 @@ details.schema-drawer summary {
   color: #fff;
   border-color: var(--primary);
 }
+
+/* Theory Inline Examples & Basic Mini-Practice */
+.theory-lab-wrap {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed #cbd5e1;
+  display: grid;
+  gap: 12px;
+}
+.theory-example-box {
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.mini-practice-box {
+  background: #fefce8;
+  border: 1px solid #fde68a;
+  border-left: 4px solid var(--amber);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.mini-practice-box.solved {
+  background: var(--green-sub);
+  border-color: #86efac;
+  border-left-color: var(--green);
+}
+.mini-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.mini-hdr-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+.mini-desc {
+  font-size: 13.2px;
+  margin: 0 0 8px;
+  color: #334155;
+}
+.mini-code-editor {
+  width: 100%;
+  min-height: 112px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.6px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #0f172a;
+  color: #e2e8f0;
+  resize: vertical;
+  tab-size: 4;
+}
+.mini-code-editor:focus {
+  outline: 2px solid var(--primary);
+  border-color: var(--primary);
+}
+.mini-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 8px;
+}
+.mini-output-box {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  font-size: 12.8px;
+  max-height: 260px;
+  overflow: auto;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
 </head>
@@ -861,6 +942,7 @@ AS
         <li><strong>Biểu thức phải có alias (hoặc <code>column_list</code>):</strong> Ví dụ <code>MSRP - buyPrice AS priceDifference</code>.</li>
         <li><strong>DDL &amp; Implicit Commit:</strong> <code>CREATE/ALTER/DROP VIEW</code> là DDL, không hoàn tác được bằng <code>ROLLBACK</code>.</li>
       </ul>
+      <div class="theory-lab-mount" data-theory-id="vw_1_1"></div>
     </div>
 
     <div class="card">
@@ -902,6 +984,7 @@ AS
         </div>
         <div id="algSimOutput" style="font-size:13px;"></div>
       </div>
+      <div class="theory-lab-mount" data-theory-id="vw_1_2"></div>
     </div>
   </section>
 
@@ -922,6 +1005,7 @@ AS
           Mọi view insertable đều là updatable, nhưng ngược lại thì chưa chắc: ngoài ánh xạ 1-1, view phải chứa <strong>đủ mọi cột <code>NOT NULL</code> không có <code>DEFAULT</code></strong> của bảng gốc (nếu thiếu sẽ gặp <code>ERROR 1423</code>).
         </div>
       </div>
+      <div class="theory-lab-mount" data-theory-id="vw_2_1"></div>
     </div>
 
     <div class="card">
@@ -971,6 +1055,7 @@ AS
         </div>
         <div id="checkOptSimResult"></div>
       </div>
+      <div class="theory-lab-mount" data-theory-id="vw_2_2"></div>
     </div>
 
     <div class="card">
@@ -994,6 +1079,7 @@ RENAME TABLE v_usa_customers TO v_usa_customers_renamed;
 DROP VIEW IF EXISTS v_usa_customers_renamed, v_other_view;</pre>
         <button type="button" class="copy-btn" data-copy="metaRefCode">Copy</button>
       </div>
+      <div class="theory-lab-mount" data-theory-id="vw_2_3"></div>
     </div>
   </section>
 
@@ -2974,6 +3060,258 @@ SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';</textarea>
   // =========================================================================
   const STORAGE_KEY = "dbms_mysql_view_interactive_lab_v2";
   const LEGACY_STORAGE_KEY = "dbms_mysql_view_interactive_lab_v1";
+  const MINI_STORAGE_KEY = "dbms_mysql_view_mini_v1";
+
+  let miniState = { solved: {}, drafts: {} };
+
+  const THEORY_LABS = [
+    {
+      id: "vw_1_1",
+      example: {
+        title: "Ví dụ minh họa 1.1: Tạo View đơn giản và đặt Alias cho biểu thức",
+        desc: "View <code>v_demo_profit</code> tính lợi nhuận <code>MSRP - buyPrice AS profit</code> giúp đơn giản hóa truy vấn lặp lại trên bảng <code>products</code>.",
+        sql: `CREATE OR REPLACE VIEW v_demo_profit AS
+SELECT productCode, productName, buyPrice, MSRP,
+       ROUND(MSRP - buyPrice, 2) AS profit
+FROM products;
+
+SELECT * FROM v_demo_profit
+ORDER BY profit DESC
+LIMIT 4;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 1.1: Tạo View lọc khách hàng theo quốc gia",
+        desc: "Tạo view <code>v_basic_france_customers</code> lấy 4 cột <code>customerNumber, customerName, city, creditLimit</code> từ bảng <code>customers</code> có <code>country = 'France'</code>, sau đó chạy <code>SELECT * FROM v_basic_france_customers ORDER BY customerNumber;</code>.",
+        starterSql: `CREATE VIEW v_basic_france_customers AS
+SELECT customerNumber, customerName, city, creditLimit
+FROM customers
+WHERE ...;
+
+SELECT * FROM v_basic_france_customers ORDER BY customerNumber;`,
+        hint: "Thêm điều kiện WHERE country = 'France' rồi chạy SELECT * FROM v_basic_france_customers ORDER BY customerNumber;",
+        solution: `CREATE VIEW v_basic_france_customers AS
+SELECT customerNumber, customerName, city, creditLimit
+FROM customers
+WHERE country = 'France';
+
+SELECT * FROM v_basic_france_customers ORDER BY customerNumber;`,
+        setupSql: "",
+        validate: (sql, session, execResults) => {
+          const v = session.getView("v_basic_france_customers");
+          if (!v) return { pass: false, msg: "Chưa thấy view v_basic_france_customers." };
+          const tbl = getLastTableResult(execResults);
+          if (!tbl || tbl.rows.length !== 5) {
+            return { pass: false, msg: "Cần lọc đúng 5 khách hàng tại France và SELECT từ view." };
+          }
+          return { pass: true, msg: "Chính xác! Bạn đã tạo và truy vấn thành công view đơn giản đầu tiên." };
+        }
+      }
+    },
+    {
+      id: "vw_1_2",
+      example: {
+        title: "Ví dụ minh họa 1.2: So sánh ALGORITHM = MERGE vs TEMPTABLE trong INFORMATION_SCHEMA",
+        desc: "Quan sát cách MySQL phân loại <code>ALGORITHM</code> và <code>IS_UPDATABLE</code> giữa view đơn bảng (<code>MERGE</code>) và view có hàm tổng hợp (<code>TEMPTABLE</code>).",
+        sql: `CREATE ALGORITHM = MERGE VIEW v_demo_merge AS
+SELECT productCode, productName, quantityInStock
+FROM products
+WHERE quantityInStock >= 5000;
+
+CREATE ALGORITHM = TEMPTABLE VIEW v_demo_agg AS
+SELECT productLine, COUNT(*) AS productCount
+FROM products
+GROUP BY productLine;
+
+SELECT TABLE_NAME, ALGORITHM, IS_UPDATABLE
+FROM INFORMATION_SCHEMA.VIEWS
+WHERE TABLE_SCHEMA = 'classicmodels'
+ORDER BY TABLE_NAME;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 1.2: Chỉ định ALGORITHM = MERGE cho View",
+        desc: "Tạo view <code>v_basic_high_stock</code> với <code>ALGORITHM = MERGE</code> chọn <code>productCode, productName, quantityInStock</code> từ <code>products</code> có <code>quantityInStock &gt;= 5000</code>, sau đó truy vấn <code>SELECT * FROM v_basic_high_stock ORDER BY quantityInStock DESC;</code>.",
+        starterSql: `CREATE ALGORITHM = ... VIEW v_basic_high_stock AS
+SELECT productCode, productName, quantityInStock
+FROM products
+WHERE quantityInStock >= 5000;
+
+SELECT * FROM v_basic_high_stock ORDER BY quantityInStock DESC;`,
+        hint: "Điền ALGORITHM = MERGE ngay sau từ khóa CREATE.",
+        solution: `CREATE ALGORITHM = MERGE VIEW v_basic_high_stock AS
+SELECT productCode, productName, quantityInStock
+FROM products
+WHERE quantityInStock >= 5000;
+
+SELECT * FROM v_basic_high_stock ORDER BY quantityInStock DESC;`,
+        setupSql: "",
+        validate: (sql, session, execResults) => {
+          const v = session.getView("v_basic_high_stock");
+          if (!v) return { pass: false, msg: "Chưa thấy view v_basic_high_stock." };
+          if (v.algorithm !== "MERGE") return { pass: false, msg: `Cần chỉ định ALGORITHM = MERGE (hiện tại: ${v.algorithm}).` };
+          const tbl = getLastTableResult(execResults);
+          if (!tbl || tbl.rows.length !== 5) return { pass: false, msg: "Kết quả truy vấn view phải trả về 5 sản phẩm tồn >= 5000." };
+          return { pass: true, msg: "Tuyệt vời! View ALGORITHM=MERGE (IS_UPDATABLE=YES) hoạt động chính xác." };
+        }
+      }
+    },
+    {
+      id: "vw_2_1",
+      example: {
+        title: "Ví dụ minh họa 2.1: UPDATE dữ liệu qua Updatable View trong Transaction",
+        desc: "Mọi thay đổi <code>UPDATE</code> trên Updatable View đều đi thẳng xuống bảng gốc <code>customers</code> và có thể hoàn tác bằng <code>ROLLBACK</code>.",
+        sql: `CREATE VIEW v_demo_cust_edit AS
+SELECT customerNumber, customerName, creditLimit
+FROM customers;
+
+START TRANSACTION;
+UPDATE v_demo_cust_edit SET creditLimit = 25000 WHERE customerNumber = 103;
+SELECT customerNumber, creditLimit AS updatedCredit FROM customers WHERE customerNumber = 103;
+ROLLBACK;
+SELECT customerNumber, creditLimit AS afterRollback FROM customers WHERE customerNumber = 103;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 2.1: Cập nhật qua Updatable View và ROLLBACK",
+        desc: "Tạo view <code>v_basic_offices</code> gồm <code>officeCode, city, phone, country</code> từ <code>offices</code>. Mở <code>START TRANSACTION;</code>, cập nhật <code>phone = '+33 1 9999 8888'</code> cho <code>officeCode = '4'</code> qua view, chạy <code>SELECT officeCode, phone FROM offices WHERE officeCode = '4';</code> rồi <code>ROLLBACK;</code>.",
+        starterSql: `CREATE VIEW v_basic_offices AS
+SELECT officeCode, city, phone, country
+FROM offices;
+
+START TRANSACTION;
+UPDATE v_basic_offices
+SET phone = ...
+WHERE officeCode = '4';
+SELECT officeCode, phone FROM offices WHERE officeCode = '4';
+ROLLBACK;`,
+        hint: "Đặt SET phone = '+33 1 9999 8888' rồi kiểm tra bảng offices trước khi ROLLBACK;",
+        solution: `CREATE VIEW v_basic_offices AS
+SELECT officeCode, city, phone, country
+FROM offices;
+
+START TRANSACTION;
+UPDATE v_basic_offices
+SET phone = '+33 1 9999 8888'
+WHERE officeCode = '4';
+SELECT officeCode, phone FROM offices WHERE officeCode = '4';
+ROLLBACK;`,
+        setupSql: "",
+        validate: (sql, session, execResults) => {
+          const v = session.getView("v_basic_offices");
+          if (!v || v.isUpdatable !== "YES") return { pass: false, msg: "Chưa thấy Updatable View v_basic_offices." };
+          const up = sql.toUpperCase();
+          if (!up.includes("START TRANSACTION") || !up.includes("UPDATE V_BASIC_OFFICES") || !up.includes("ROLLBACK")) {
+            return { pass: false, msg: "Cần thực hiện đủ START TRANSACTION, UPDATE v_basic_offices và ROLLBACK." };
+          }
+          const tbl = execResults.find(r => r.type === "table");
+          if (!tbl || !tbl.rows.some(r => r.some(val => String(val) === "+33 1 9999 8888"))) {
+            return { pass: false, msg: "Lệnh SELECT trong transaction phải thấy số điện thoại mới '+33 1 9999 8888'." };
+          }
+          const after = session.db.exec("SELECT phone FROM offices WHERE officeCode = '4';")[0].values[0][0];
+          if (after !== "+33 14 723 4404") {
+            return { pass: false, msg: "Sau ROLLBACK, số điện thoại của office '4' phải quay lại '+33 14 723 4404'." };
+          }
+          return { pass: true, msg: "Chính xác! UPDATE qua view đã ghi xuống bảng gốc và ROLLBACK hoàn tác an toàn." };
+        }
+      }
+    },
+    {
+      id: "vw_2_2",
+      example: {
+        title: "Ví dụ minh họa 2.2: Bảo vệ điều kiện lọc của View bằng WITH CHECK OPTION",
+        desc: "Khi bật <code>WITH CHECK OPTION</code>, các thao tác <code>UPDATE</code> giữ nguyên điều kiện <code>country = 'USA'</code> được phép chạy; nếu cố tình đổi sang quốc gia khác sẽ bị chặn ngay bằng <code>ERROR 1369</code>.",
+        sql: `CREATE VIEW v_demo_usa_chk AS
+SELECT customerNumber, customerName, city, country
+FROM customers
+WHERE country = 'USA'
+WITH CHECK OPTION;
+
+START TRANSACTION;
+UPDATE v_demo_usa_chk SET city = 'Reno' WHERE customerNumber = 112;
+SELECT customerNumber, city, country FROM v_demo_usa_chk WHERE customerNumber = 112;
+ROLLBACK;`
+      },
+      practice: {
+        title: "Bài tập cơ bản 2.2: Tạo View có WITH CHECK OPTION",
+        desc: "Tạo view <code>v_basic_vip_chk</code> chọn <code>customerNumber, customerName, country, creditLimit</code> từ <code>customers</code> với điều kiện <code>creditLimit &gt;= 50000</code> kèm <code>WITH CHECK OPTION</code>, sau đó chạy <code>SELECT customerNumber, customerName, creditLimit FROM v_basic_vip_chk ORDER BY customerNumber;</code>.",
+        starterSql: `CREATE VIEW v_basic_vip_chk AS
+SELECT customerNumber, customerName, country, creditLimit
+FROM customers
+WHERE creditLimit >= 50000
+...;
+
+SELECT customerNumber, customerName, creditLimit
+FROM v_basic_vip_chk
+ORDER BY customerNumber;`,
+        hint: "Thêm WITH CHECK OPTION (hoặc WITH CASCADED CHECK OPTION) vào cuối câu lệnh CREATE VIEW.",
+        solution: `CREATE VIEW v_basic_vip_chk AS
+SELECT customerNumber, customerName, country, creditLimit
+FROM customers
+WHERE creditLimit >= 50000
+WITH CHECK OPTION;
+
+SELECT customerNumber, customerName, creditLimit
+FROM v_basic_vip_chk
+ORDER BY customerNumber;`,
+        setupSql: "",
+        validate: (sql, session, execResults) => {
+          const v = session.getView("v_basic_vip_chk");
+          if (!v) return { pass: false, msg: "Chưa thấy view v_basic_vip_chk." };
+          if (v.checkOption === "NONE") return { pass: false, msg: "View chưa bật WITH CHECK OPTION." };
+          let blocked = false;
+          try { session.executeAll("UPDATE v_basic_vip_chk SET creditLimit = 1000 WHERE customerNumber = 112;"); }
+          catch (e) { if (String(e.message).includes("1369")) blocked = true; }
+          if (!blocked) return { pass: false, msg: "Chưa chặn được UPDATE creditLimit = 1000 (ERROR 1369)." };
+          const tbl = getLastTableResult(execResults);
+          if (!tbl || tbl.rows.length !== 9) return { pass: false, msg: "Truy vấn từ view phải trả về 9 khách hàng có creditLimit >= 50000." };
+          return { pass: true, msg: "Chính xác! View đã bật CHECK OPTION và chặn được bản ghi rời khỏi phạm vi >= 50000." };
+        }
+      }
+    },
+    {
+      id: "vw_2_3",
+      example: {
+        title: "Ví dụ minh họa 2.3: Liệt kê View, xem DDL với SHOW CREATE VIEW & INFORMATION_SCHEMA",
+        desc: "Tạo view mẫu rồi dùng các lệnh quản trị chuẩn để phân biệt View với bảng thường và xem lại câu lệnh <code>CREATE VIEW</code>.",
+        sql: `CREATE VIEW v_demo_catalog AS
+SELECT officeCode, city, country FROM offices;
+
+SHOW FULL TABLES FROM classicmodels WHERE Table_type = 'VIEW';
+SHOW CREATE VIEW v_demo_catalog\\G
+SELECT TABLE_NAME, ALGORITHM, CHECK_OPTION, IS_UPDATABLE
+FROM INFORMATION_SCHEMA.VIEWS
+WHERE TABLE_SCHEMA = 'classicmodels';`
+      },
+      practice: {
+        title: "Bài tập cơ bản 2.3: Sửa định nghĩa bằng ALTER VIEW & kiểm tra SHOW CREATE VIEW",
+        desc: "Sandbox đã có sẵn <code>v_basic_orders</code> (chỉ chọn <code>orderNumber, status</code>). Hãy dùng <code>ALTER VIEW v_basic_orders AS SELECT orderNumber, orderDate, status FROM orders WHERE status = 'Shipped';</code>, sau đó chạy <code>SHOW CREATE VIEW v_basic_orders;</code> và <code>SELECT * FROM v_basic_orders;</code>.",
+        starterSql: `ALTER VIEW v_basic_orders AS
+SELECT orderNumber, orderDate, status
+FROM orders
+WHERE ...;
+
+SHOW CREATE VIEW v_basic_orders;
+SELECT * FROM v_basic_orders ORDER BY orderNumber;`,
+        hint: "Thêm WHERE status = 'Shipped' trong câu lệnh ALTER VIEW.",
+        solution: `ALTER VIEW v_basic_orders AS
+SELECT orderNumber, orderDate, status
+FROM orders
+WHERE status = 'Shipped';
+
+SHOW CREATE VIEW v_basic_orders;
+SELECT * FROM v_basic_orders ORDER BY orderNumber;`,
+        setupSql: "CREATE VIEW v_basic_orders AS SELECT orderNumber, status FROM orders;",
+        validate: (sql, session, execResults) => {
+          if (!/\balter\s+view\s+v_basic_orders\b/i.test(sql)) {
+            return { pass: false, msg: "Cần sử dụng câu lệnh ALTER VIEW v_basic_orders ..." };
+          }
+          const v = session.getView("v_basic_orders");
+          if (!v || v.columns.length !== 3) return { pass: false, msg: "View sau ALTER phải có 3 cột (orderNumber, orderDate, status)." };
+          const tbl = getLastTableResult(execResults);
+          if (!tbl || tbl.rows.length !== 6) return { pass: false, msg: "SELECT * FROM v_basic_orders phải trả về 6 đơn hàng 'Shipped'." };
+          return { pass: true, msg: "Chính xác! Bạn đã cập nhật view bằng ALTER VIEW và kiểm tra lại định nghĩa." };
+        }
+      }
+    }
+  ];
 
   let state = {
     studentName: "",
@@ -3516,6 +3854,191 @@ WHERE country = 'USA' AND creditLimit &gt; 50000;</pre>
       document.getElementById("studentName").value = state.studentName || "";
       document.getElementById("studentId").value = state.studentId || "";
     } catch (e) {}
+    try {
+      const mRaw = localStorage.getItem(MINI_STORAGE_KEY);
+      if (mRaw) miniState = { solved: {}, drafts: {}, ...JSON.parse(mRaw) };
+    } catch (e) {}
+  }
+
+  function saveMiniState() {
+    try { localStorage.setItem(MINI_STORAGE_KEY, JSON.stringify(miniState)); } catch (e) {}
+  }
+
+  function renderTheoryLabs() {
+    THEORY_LABS.forEach(item => {
+      const mount = document.querySelector(`.theory-lab-mount[data-theory-id="${item.id}"]`);
+      if (!mount) return;
+      const isSolved = Boolean(miniState.solved[item.id]);
+      const draft = miniState.drafts[item.id];
+      const curSql = (draft !== undefined && draft !== "") ? draft : item.practice.starterSql;
+
+      mount.innerHTML = `
+        <div class="theory-lab-wrap">
+          <div class="theory-example-box">
+            <div class="mini-hdr">
+              <span class="mini-hdr-title">💡 ${escapeHtml(item.example.title)}</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm theory-ex-run">▶ Chạy thử ví dụ</button>
+                <button type="button" class="btn btn-secondary btn-sm theory-ex-copy">Copy</button>
+              </div>
+            </div>
+            <p class="mini-desc">${item.example.desc}</p>
+            <pre class="codebox" style="margin:0;">${escapeHtml(item.example.sql)}</pre>
+            <div class="mini-output-box theory-ex-out" style="display:none;"></div>
+          </div>
+
+          <div class="mini-practice-box ${isSolved ? "solved" : ""}">
+            <div class="mini-hdr">
+              <span class="mini-hdr-title">✍ ${escapeHtml(item.practice.title)}</span>
+              <span class="badge ${isSolved ? "badge-green" : "badge-amber"} mini-badge">${isSolved ? "✓ Đã nắm vững" : "Thực hành cơ bản"}</span>
+            </div>
+            <p class="mini-desc">${item.practice.desc}</p>
+            <textarea class="mini-code-editor" spellcheck="false" aria-label="${escapeHtml(item.practice.title)}">${escapeHtml(curSql)}</textarea>
+            <div class="mini-actions">
+              <button type="button" class="btn btn-secondary btn-sm mini-run-btn">▶ Chạy thử</button>
+              <button type="button" class="btn btn-success btn-sm mini-check-btn">✔ Kiểm tra (Ctrl+Enter)</button>
+              <button type="button" class="btn btn-amber btn-sm mini-hint-btn">💡 Gợi ý</button>
+              <button type="button" class="btn btn-purple btn-sm mini-sol-btn">🔑 Đáp án mẫu</button>
+              <button type="button" class="btn btn-secondary btn-sm mini-reset-btn">↺ Đặt lại</button>
+            </div>
+            <div class="callout callout-warn mini-hint-box" style="display:none;margin:8px 0 0;"></div>
+            <div class="callout callout-info mini-sol-box" style="display:none;margin:8px 0 0;"></div>
+            <div class="task-status info mini-fb-box" style="display:none;margin-top:8px;"></div>
+            <div class="mini-output-box mini-out-box" style="display:none;"></div>
+          </div>
+        </div>
+      `;
+
+      const exRunBtn = mount.querySelector(".theory-ex-run");
+      const exCopyBtn = mount.querySelector(".theory-ex-copy");
+      const exOut = mount.querySelector(".theory-ex-out");
+
+      exCopyBtn.addEventListener("click", () => {
+        navigator.clipboard?.writeText(item.example.sql).then(() => {
+          const prev = exCopyBtn.textContent;
+          exCopyBtn.textContent = "Đã chép ✓";
+          setTimeout(() => { exCopyBtn.textContent = prev; }, 1400);
+        });
+      });
+
+      exRunBtn.addEventListener("click", () => {
+        exOut.style.display = "block";
+        if (!SQL_WASM) {
+          exOut.innerHTML = '<div class="stmt-msg err">Engine SQLite WASM chưa sẵn sàng.</div>';
+          return;
+        }
+        const sb = new ViewLabSession();
+        try {
+          const res = sb.executeAll(item.example.sql);
+          exOut.innerHTML = renderResultHtml(res);
+        } catch (e) {
+          exOut.innerHTML = `<div class="stmt-msg err">${escapeHtml(e.message)}</div>`;
+        } finally {
+          if (sb.db) { try { sb.db.close(); } catch (e) {} }
+        }
+      });
+
+      const pBox = mount.querySelector(".mini-practice-box");
+      const pBadge = mount.querySelector(".mini-badge");
+      const editor = mount.querySelector(".mini-code-editor");
+      const hintBox = mount.querySelector(".mini-hint-box");
+      const solBox = mount.querySelector(".mini-sol-box");
+      const fbBox = mount.querySelector(".mini-fb-box");
+      const outBox = mount.querySelector(".mini-out-box");
+
+      editor.addEventListener("input", () => {
+        miniState.drafts[item.id] = editor.value;
+        saveMiniState();
+      });
+
+      const runMini = (grade) => {
+        miniState.drafts[item.id] = editor.value;
+        saveMiniState();
+        outBox.style.display = "block";
+        fbBox.style.display = "block";
+        if (!SQL_WASM) {
+          fbBox.className = "task-status fail";
+          fbBox.textContent = "Engine SQLite WASM chưa sẵn sàng.";
+          return;
+        }
+        const sb = new ViewLabSession();
+        try {
+          if (item.practice.setupSql) sb.executeAll(item.practice.setupSql);
+          const res = sb.executeAll(editor.value);
+          outBox.innerHTML = renderResultHtml(res);
+          if (grade) {
+            const v = item.practice.validate(editor.value, sb, res);
+            if (v.pass) {
+              fbBox.className = "task-status success";
+              fbBox.innerHTML = `<strong>🎉 Đạt!</strong> ${escapeHtml(v.msg)}`;
+              miniState.solved[item.id] = true;
+              saveMiniState();
+              pBox.classList.add("solved");
+              pBadge.className = "badge badge-green mini-badge";
+              pBadge.textContent = "✓ Đã nắm vững";
+            } else {
+              fbBox.className = "task-status fail";
+              fbBox.innerHTML = `<strong>❌ Chưa đạt:</strong> ${escapeHtml(v.msg)}`;
+            }
+          } else {
+            fbBox.className = "task-status info";
+            fbBox.innerHTML = "Chạy thử thành công. Nhấn <strong>✔ Kiểm tra</strong> để xác nhận kết quả.";
+          }
+        } catch (e) {
+          outBox.innerHTML = `<div class="stmt-msg err">${escapeHtml(e.message)}</div>`;
+          fbBox.className = "task-status fail";
+          fbBox.innerHTML = `<strong>Lỗi SQL:</strong> ${escapeHtml(e.message)}`;
+        } finally {
+          if (sb.db) { try { sb.db.close(); } catch (e) {} }
+        }
+      };
+
+      mount.querySelector(".mini-run-btn").addEventListener("click", () => runMini(false));
+      mount.querySelector(".mini-check-btn").addEventListener("click", () => runMini(true));
+      editor.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          runMini(true);
+        }
+      });
+
+      mount.querySelector(".mini-hint-btn").addEventListener("click", () => {
+        if (hintBox.style.display === "none") {
+          hintBox.style.display = "block";
+          hintBox.innerHTML = `<strong>💡 Gợi ý:</strong> ${escapeHtml(item.practice.hint)}`;
+        } else {
+          hintBox.style.display = "none";
+        }
+      });
+
+      mount.querySelector(".mini-sol-btn").addEventListener("click", () => {
+        if (solBox.style.display === "none") {
+          solBox.style.display = "block";
+          solBox.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+              <strong>🔑 Đáp án tham khảo:</strong>
+              <button type="button" class="btn btn-secondary btn-sm mini-load-sol">📋 Nạp vào khung</button>
+            </div>
+            <pre class="codebox" style="margin:0;">${escapeHtml(item.practice.solution)}</pre>
+          `;
+          solBox.querySelector(".mini-load-sol").addEventListener("click", () => {
+            editor.value = item.practice.solution;
+            miniState.drafts[item.id] = editor.value;
+            saveMiniState();
+          });
+        } else {
+          solBox.style.display = "none";
+        }
+      });
+
+      mount.querySelector(".mini-reset-btn").addEventListener("click", () => {
+        delete miniState.drafts[item.id];
+        saveMiniState();
+        editor.value = item.practice.starterSql;
+        fbBox.style.display = "none";
+        outBox.style.display = "none";
+      });
+    });
   }
 
   function exportCsv() {
@@ -3840,10 +4363,13 @@ WHERE country = 'USA' AND creditLimit &gt; 50000;</pre>
         state.taskDrafts = {};
         state.quizScores = {};
         state.quizSelected = {};
+        miniState = { solved: {}, drafts: {} };
         saveState();
+        saveMiniState();
         updateScoreUI();
         loadTask(1);
         renderQuizzes();
+        renderTheoryLabs();
       }
     });
 
@@ -3864,6 +4390,7 @@ WHERE country = 'USA' AND creditLimit &gt; 50000;</pre>
     loadState();
     renderAlgSim("merge");
     renderCheckOptSim();
+    renderTheoryLabs();
     renderPracticeSchemaGrid();
     loadTask(state.activeTaskId || 1);
     renderQuizzes();
